@@ -1,0 +1,52 @@
+{% url 'painel_combo_alternar' combo.pk 'disponivel' as url_disponivel %}
+{% url 'painel_combo_alternar' combo.pk 'ativo' as url_ativo %}
+<tr id="combo-{{ combo.pk }}" data-id="{{ combo.pk }}" data-reorder-row
+    class="cardapio-row{% if not combo.ativo %} is-hidden-item{% endif %}{% if not combo.disponivel %} is-soldout{% endif %}">
+  <td class="col-handle"><span class="drag-handle" title="Arraste para reordenar" aria-hidden="true">⋮⋮</span></td>
+
+  <td class="col-nome" data-label="Combo">
+    <a href="{% url 'painel_combo_editar' combo.pk %}"><strong>{{ combo.nome }}</strong></a>
+    <small>{{ combo.composicao }}</small>
+    {% if not combo.disponivel %}<span class="tag tag--warn">Esgotado</span>{% endif %}
+    {% if not combo.ativo %}<span class="tag">Oculto no site</span>{% endif %}
+  </td>
+
+  <td class="col-preco" data-label="Preço">
+    <form method="post" action="{% url 'painel_combo_preco' combo.pk %}"
+          hx-post="{% url 'painel_combo_preco' combo.pk %}" hx-target="#combo-{{ combo.pk }}" hx-swap="outerHTML" hx-trigger="change, submit">
+      {% csrf_token %}
+      <label class="sr-only" for="preco-combo-{{ combo.pk }}">Preço de {{ combo.nome }}</label>
+      <span class="price-input{% if erro_preco %} has-error{% endif %}">
+        <span aria-hidden="true">R$</span>
+        <input id="preco-combo-{{ combo.pk }}" name="preco" inputmode="decimal" size="6"
+               value="{% if preco_digitado %}{{ preco_digitado }}{% else %}{{ combo.preco|floatformat:2 }}{% endif %}"
+               {% if erro_preco %}aria-invalid="true" aria-describedby="erro-preco-combo-{{ combo.pk }}"{% endif %}>
+      </span>
+      <button type="submit" class="icon-btn" title="Salvar preço" aria-label="Salvar preço de {{ combo.nome }}">✓</button>
+      {% if erro_preco %}<span class="error error--inline" id="erro-preco-combo-{{ combo.pk }}">Use números, ex: 13,90</span>{% endif %}
+    </form>
+  </td>
+
+  <td data-label="Disponível hoje">
+    <form method="post" action="{{ url_disponivel }}" hx-post="{{ url_disponivel }}" hx-target="#combo-{{ combo.pk }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <button type="submit" class="switch{% if combo.disponivel %} is-on{% endif %}" role="switch" aria-checked="{% if combo.disponivel %}true{% else %}false{% endif %}" aria-label="Disponível hoje: {{ combo.nome }}"><span class="switch__knob"></span></button>
+    </form>
+  </td>
+
+  <td data-label="No site">
+    <form method="post" action="{{ url_ativo }}" hx-post="{{ url_ativo }}" hx-target="#combo-{{ combo.pk }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <button type="submit" class="switch{% if combo.ativo %} is-on{% endif %}" role="switch" aria-checked="{% if combo.ativo %}true{% else %}false{% endif %}" aria-label="Visível no site: {{ combo.nome }}"><span class="switch__knob"></span></button>
+    </form>
+  </td>
+
+  <td class="col-acoes" data-label="Ações">
+    {% url 'painel_combo_mover' combo.pk 'up' as url_subir %}
+    {% url 'painel_combo_mover' combo.pk 'down' as url_descer %}
+    <form method="post" action="{{ url_subir }}" hx-post="{{ url_subir }}" hx-target="#bloco-combos" hx-swap="outerHTML">{% csrf_token %}<button type="submit" class="icon-btn" aria-label="Mover {{ combo.nome }} para cima" title="Subir">↑</button></form>
+    <form method="post" action="{{ url_descer }}" hx-post="{{ url_descer }}" hx-target="#bloco-combos" hx-swap="outerHTML">{% csrf_token %}<button type="submit" class="icon-btn" aria-label="Mover {{ combo.nome }} para baixo" title="Descer">↓</button></form>
+    <a class="btn-link" href="{% url 'painel_combo_editar' combo.pk %}">Editar</a>
+    <a class="btn-link btn-link--danger" href="{% url 'painel_combo_excluir' combo.pk %}">Excluir</a>
+  </td>
+</tr>

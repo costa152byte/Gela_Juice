@@ -1,0 +1,74 @@
+{% comment %}
+  Uma linha da tabela. É também a resposta do servidor às ações de linha
+  (HTMX troca só esta <tr>), então precisa funcionar sozinha.
+{% endcomment %}
+{% url 'painel_produto_alternar' produto.pk 'disponivel' as url_disponivel %}
+{% url 'painel_produto_alternar' produto.pk 'ativo' as url_ativo %}
+{% url 'painel_produto_alternar' produto.pk 'destaque' as url_destaque %}
+<tr id="produto-{{ produto.pk }}" data-id="{{ produto.pk }}" data-reorder-row
+    class="cardapio-row{% if not produto.ativo %} is-hidden-item{% endif %}{% if not produto.disponivel %} is-soldout{% endif %}">
+  <td class="col-handle"><span class="drag-handle" title="Arraste para reordenar" aria-hidden="true">⋮⋮</span></td>
+
+  <td class="col-foto" data-label="Foto">
+    {% if produto.imagem %}<img src="{{ produto.imagem.url }}" alt="" width="48" height="48" loading="lazy">{% else %}<span class="col-foto__emoji" aria-hidden="true">{{ produto.emoji_categoria }}</span>{% endif %}
+  </td>
+
+  <td class="col-nome" data-label="Produto">
+    <a href="{% url 'painel_produto_editar' produto.pk %}"><strong>{{ produto.nome }}</strong></a>
+    <small>{{ produto.descricao }}</small>
+    {% if not produto.disponivel %}<span class="tag tag--warn">Esgotado</span>{% endif %}
+    {% if not produto.ativo %}<span class="tag">Oculto no site</span>{% endif %}
+  </td>
+
+  <td class="col-preco" data-label="Preço">
+    <form method="post" action="{% url 'painel_produto_preco' produto.pk %}"
+          hx-post="{% url 'painel_produto_preco' produto.pk %}" hx-target="#produto-{{ produto.pk }}" hx-swap="outerHTML" hx-trigger="change, submit">
+      {% csrf_token %}
+      <label class="sr-only" for="preco-{{ produto.pk }}">Preço de {{ produto.nome }}</label>
+      <span class="price-input{% if erro_preco %} has-error{% endif %}">
+        <span aria-hidden="true">R$</span>
+        <input id="preco-{{ produto.pk }}" name="preco" inputmode="decimal" size="6"
+               value="{% if preco_digitado %}{{ preco_digitado }}{% else %}{{ produto.preco|floatformat:2 }}{% endif %}"
+               {% if erro_preco %}aria-invalid="true" aria-describedby="erro-preco-{{ produto.pk }}"{% endif %}>
+      </span>
+      <button type="submit" class="icon-btn" title="Salvar preço" aria-label="Salvar preço de {{ produto.nome }}">✓</button>
+      {% if erro_preco %}<span class="error error--inline" id="erro-preco-{{ produto.pk }}">Use números, ex: 13,90</span>{% endif %}
+    </form>
+  </td>
+
+  <td data-label="Disponível hoje">
+    <form method="post" action="{{ url_disponivel }}" hx-post="{{ url_disponivel }}" hx-target="#produto-{{ produto.pk }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <button type="submit" class="switch{% if produto.disponivel %} is-on{% endif %}" role="switch" aria-checked="{% if produto.disponivel %}true{% else %}false{% endif %}" aria-label="Disponível hoje: {{ produto.nome }}">
+        <span class="switch__knob"></span>
+      </button>
+    </form>
+  </td>
+
+  <td data-label="No site">
+    <form method="post" action="{{ url_ativo }}" hx-post="{{ url_ativo }}" hx-target="#produto-{{ produto.pk }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <button type="submit" class="switch{% if produto.ativo %} is-on{% endif %}" role="switch" aria-checked="{% if produto.ativo %}true{% else %}false{% endif %}" aria-label="Visível no site: {{ produto.nome }}">
+        <span class="switch__knob"></span>
+      </button>
+    </form>
+  </td>
+
+  <td data-label="Destaque">
+    <form method="post" action="{{ url_destaque }}" hx-post="{{ url_destaque }}" hx-target="#produto-{{ produto.pk }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <button type="submit" class="switch{% if produto.destaque %} is-on{% endif %}" role="switch" aria-checked="{% if produto.destaque %}true{% else %}false{% endif %}" aria-label="Em destaque: {{ produto.nome }}">
+        <span class="switch__knob"></span>
+      </button>
+    </form>
+  </td>
+
+  <td class="col-acoes" data-label="Ações">
+    {% url 'painel_produto_mover' produto.pk 'up' as url_subir %}
+    {% url 'painel_produto_mover' produto.pk 'down' as url_descer %}
+    <form method="post" action="{{ url_subir }}" hx-post="{{ url_subir }}" hx-target="#bloco-{{ produto.categoria }}" hx-swap="outerHTML">{% csrf_token %}<button type="submit" class="icon-btn" aria-label="Mover {{ produto.nome }} para cima" title="Subir">↑</button></form>
+    <form method="post" action="{{ url_descer }}" hx-post="{{ url_descer }}" hx-target="#bloco-{{ produto.categoria }}" hx-swap="outerHTML">{% csrf_token %}<button type="submit" class="icon-btn" aria-label="Mover {{ produto.nome }} para baixo" title="Descer">↓</button></form>
+    <a class="btn-link" href="{% url 'painel_produto_editar' produto.pk %}">Editar</a>
+    <a class="btn-link btn-link--danger" href="{% url 'painel_produto_excluir' produto.pk %}">Excluir</a>
+  </td>
+</tr>

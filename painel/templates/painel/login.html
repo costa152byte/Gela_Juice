@@ -1,0 +1,29 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}Entrar{% endblock %}
+
+{% block body %}
+<div class="dashboard-login">
+  <form method="post" class="dashboard-login__card">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <img src="{% static 'img/logo.png' %}" alt="Gela Juice" class="dashboard-login__logo">
+    <h1>Painel da loja</h1>
+    <p class="dashboard-login__subtitle">Entre com sua conta de administrador.</p>
+
+    {% if messages %}
+      <div class="dashboard-messages" role="alert">
+        {% for message in messages %}<div class="notice notice--{{ message.tags }}">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <label for="id_username">Usuário</label>
+    <input type="text" id="id_username" name="username" class="dashboard-input" autocomplete="username" required autofocus>
+
+    <label for="id_password">Senha</label>
+    <input type="password" id="id_password" name="password" class="dashboard-input" autocomplete="current-password" required>
+
+    <button type="submit" class="btn btn--primary dashboard-login__submit">Entrar</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "loja/base.html" %}
+{% load static %}
+{% block title %}Painel — Gela Juice{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <aside class="dashboard-sidebar">
+    <div class="dashboard-brand">
+      <span class="dashboard-brand-mark">GJ</span>
+      <div><strong>Gela Juice</strong><small>Painel</small></div>
+    </div>
+    <nav class="dashboard-nav">
+      <a href="{% url 'dashboard' %}" class="active">⌂ Visão geral</a>
+      <a href="/admin/loja/produto/">🥤 Produtos</a>
+      <a href="/admin/loja/pedido/">📦 Pedidos</a>
+      <a href="/admin/loja/configuracaoloja/1/change/">⚙ Configurações da loja</a>
+      <a href="{% url 'home' %}">↗ Ver site</a>
+      <a href="{% url 'dashboard_logout' %}">⎋ Sair</a>
+    </nav>
+  </aside>
+
+  <section class="dashboard-main">
+    <header class="dashboard-topbar">
+      <div>
+        <span class="eyebrow">GELA JUICE</span>
+        <h1>Visão geral</h1>
+      </div>
+      <div class="dashboard-user">
+        <span class="dashboard-avatar">{{ request.user.username|default:"U"|slice:":1"|upper }}</span>
+        <div><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Administrador</small></div>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="dashboard-messages">
+        {% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <span class="stat-card__label">Pedidos hoje</span>
+        <strong class="stat-card__value">{{ pedidos_hoje_count }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Faturamento do mês</span>
+        <strong class="stat-card__value">R$ {{ faturamento_mes }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Produtos ativos</span>
+        <strong class="stat-card__value">{{ total_produtos }}</strong>
+      </div>
+    </div>
+
+    <div class="dashboard-panel">
+      <h2>Pedidos pendentes</h2>
+      {% if pedidos_pendentes %}
+        <table class="dashboard-table">
+          <thead><tr><th>Cliente</th><th>Itens</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>
+            {% for pedido in pedidos_pendentes %}
+              <tr>
+                <td>{{ pedido.nome_cliente }}</td>
+                <td>{% for item in pedido.itens.all %}{{ item.quantidade }}x {{ item.nome_produto }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                <td>R$ {{ pedido.total }}</td>
+                <td><span style="color:{{ pedido.get_status_cor }};font-weight:700;">● {{ pedido.get_status_display }}</span></td>
+                <td class="dashboard-table__actions">
+                  {% if pedido.status == "pendente" %}
+                    <form method="post" action="{% url 'dashboard_confirmar_pedido' pedido.pk %}">{% csrf_token %}<button class="btn-link" type="submit">Confirmar</button></form>
+                  {% elif pedido.status == "confirmado" %}
+                    <form method="post" action="{% url 'dashboard_preparar_pedido' pedido.pk %}">{% csrf_token %}<button class="btn-link" type="submit">Iniciar preparo</button></form>
+                  {% endif %}
+                  <form method="post" action="{% url 'dashboard_cancelar_pedido' pedido.pk %}">{% csrf_token %}<button class="btn-link" type="submit">Cancelar</button></form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="dashboard-empty">Nenhum pedido pendente no momento.</p>
+      {% endif %}
+    </div>
+
+    <div class="dashboard-panel">
+      <h2>Pedidos recentes</h2>
+      {% if pedidos_recentes %}
+        <table class="dashboard-table">
+          <thead><tr><th>#</th><th>Cliente</th><th>Total</th><th>Status</th><th>Quando</th></tr></thead>
+          <tbody>
+            {% for pedido in pedidos_recentes %}
+              <tr>
+                <td>{{ pedido.pk }}</td>
+                <td>{{ pedido.nome_cliente }}</td>
+                <td>R$ {{ pedido.total }}</td>
+                <td><span style="color:{{ pedido.get_status_cor }};font-weight:700;">● {{ pedido.get_status_display }}</span></td>
+                <td>{{ pedido.criado_em|date:"d/m H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="dashboard-empty">Nenhum pedido registrado ainda.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

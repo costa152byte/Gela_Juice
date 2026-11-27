@@ -1,0 +1,14 @@
+{% comment %}
+  Opções de filtro do cardápio. data-filter bate com a categoria do
+  Produto (acai, sucos, salgados); "combos" rola até a seção de combos.
+  categoria_inicial vem da URL (?categoria=sucos).
+{% endcomment %}
+<div class="menu__filters" id="menu-filters" role="tablist" aria-label="Filtrar cardápio" data-initial="{{ categoria_inicial|default:'todos' }}">
+  {% with inicial=categoria_inicial|default:"todos" %}
+    <button type="button" class="filter-btn{% if inicial == 'todos' %} is-active{% endif %}" data-filter="todos" role="tab" aria-selected="{% if inicial == 'todos' %}true{% else %}false{% endif %}">Todos</button>
+    <button type="button" class="filter-btn{% if inicial == 'acai' %} is-active{% endif %}" data-filter="acai" role="tab" aria-selected="{% if inicial == 'acai' %}true{% else %}false{% endif %}">Açaí</button>
+    <button type="button" class="filter-btn{% if inicial == 'sucos' %} is-active{% endif %}" data-filter="sucos" role="tab" aria-selected="{% if inicial == 'sucos' %}true{% else %}false{% endif %}">Sucos</button>
+    <button type="button" class="filter-btn{% if inicial == 'salgados' %} is-active{% endif %}" data-filter="salgados" role="tab" aria-selected="{% if inicial == 'salgados' %}true{% else %}false{% endif %}">Salgados</button>
+    {% if combos %}<button type="button" class="filter-btn{% if inicial == 'combos' %} is-active{% endif %}" data-filter="combos" role="tab" aria-selected="{% if inicial == 'combos' %}true{% else %}false{% endif %}">Combos</button>{% endif %}
+  {% endwith %}
+</div>

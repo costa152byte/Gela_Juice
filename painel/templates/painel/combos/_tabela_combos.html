@@ -1,0 +1,25 @@
+<section class="cat-block" id="bloco-combos" aria-label="Lista de combos">
+  {% if combos %}
+    <div class="table-scroll">
+      <table class="dashboard-table cardapio-table">
+        <thead>
+          <tr>
+            <th class="col-handle"><span class="sr-only">Mover</span></th>
+            <th>Combo</th>
+            <th>Preço</th>
+            <th>Disponível hoje</th>
+            <th>No site</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody data-reorder-url="{% url 'painel_combo_reordenar' %}">
+          {% for combo in combos %}
+            {% include "painel/combos/_linha_combo.html" %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="dashboard-empty">Nenhum combo cadastrado ainda. Crie o primeiro com o botão acima.</p>
+  {% endif %}
+</section>

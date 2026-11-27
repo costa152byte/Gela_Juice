@@ -1,0 +1,10 @@
+{% for coluna in colunas %}
+  <section class="quadro__coluna quadro__coluna--{{ coluna.chave }}" aria-labelledby="col-{{ coluna.chave }}">
+    <h2 id="col-{{ coluna.chave }}">{{ coluna.titulo }} <span class="quadro__contagem">{{ coluna.quantidade }}</span></h2>
+    {% for p in coluna.pedidos %}
+      {% include "painel/pedidos/_card.html" %}
+    {% empty %}
+      <p class="quadro__vazio">Nenhum pedido.</p>
+    {% endfor %}
+  </section>
+{% endfor %}

@@ -1,0 +1,17 @@
+{% comment %}
+  Lista de "rótulo · valor · barra de porcentagem". Uso:
+  {% include "financeiro/_barras.html" with itens=por_forma vazio="Sem vendas no período." %}
+{% endcomment %}
+{% if itens %}
+  <ul class="barras">
+    {% for item in itens %}
+      <li>
+        <div class="barras__linha"><span>{{ item.rotulo }}</span><strong>R$ {{ item.valor|floatformat:"2g" }}</strong></div>
+        <div class="barras__trilho" role="img" aria-label="{{ item.pct|floatformat:0 }}% do total"><div class="barras__preenchimento" style="width: {{ item.pct|stringformat:'s' }}%"></div></div>
+        <small class="muted">{{ item.pct|floatformat:1 }}%</small>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="dashboard-empty">{{ vazio }}</p>
+{% endif %}

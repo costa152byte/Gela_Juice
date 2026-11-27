@@ -1,0 +1,59 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}Fechamento de caixa{% endblock %}
+{% block eyebrow %}CONTROLE DA LOJA{% endblock %}
+{% block titulo %}Fechamento de caixa — {{ dia|date:"d/m/Y" }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'financeiro/css/financeiro.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'financeiro/js/financeiro.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+{% include "financeiro/_abas.html" %}
+
+<div class="fech-grid">
+  <form method="post" class="dashboard-panel" novalidate
+        data-fechamento data-vendas-dinheiro="{{ conferencia.vendas_dinheiro|stringformat:'s' }}" data-gastos-dinheiro="{{ conferencia.gastos_dinheiro|stringformat:'s' }}">
+    {% csrf_token %}
+    <h2>Conferir o dinheiro da gaveta</h2>
+    {% if form.non_field_errors %}<div class="notice notice--error">{{ form.non_field_errors }}</div>{% endif %}
+
+    {% include "painel/_campo.html" with campo=form.troco_inicial %}
+
+    <dl class="conta">
+      <div><dt>+ Vendas em dinheiro</dt><dd>R$ {{ conferencia.vendas_dinheiro|floatformat:"2g" }}</dd></div>
+      <div><dt>− Gastos pagos em dinheiro</dt><dd>R$ {{ conferencia.gastos_dinheiro|floatformat:"2g" }}</dd></div>
+      <div class="conta__total"><dt>= Esperado na gaveta</dt><dd data-esperado>R$ {{ conferencia.esperado|floatformat:"2g" }}</dd></div>
+    </dl>
+
+    {% include "painel/_campo.html" with campo=form.dinheiro_contado %}
+
+    <div class="diferenca" data-diferenca aria-live="polite">
+      {% if conferencia.diferenca is not None %}
+        {% if conferencia.diferenca > 0 %}Sobrou R$ {{ conferencia.diferenca|floatformat:"2g" }}
+        {% elif conferencia.diferenca < 0 %}Faltou R$ {{ conferencia.diferenca|cut:"-"|floatformat:"2g" }}
+        {% else %}Bate certinho ✓{% endif %}
+      {% else %}Digite quanto você contou para ver a diferença.{% endif %}
+    </div>
+
+    {% include "painel/_campo.html" with campo=form.observacao %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">{% if existente %}Atualizar fechamento{% else %}Salvar fechamento{% endif %}</button>
+      <a class="btn btn--ghost" href="{% url 'fin_caixa' %}?data={{ dia|date:'Y-m-d' }}">Voltar ao caixa</a>
+    </div>
+  </form>
+
+  <aside class="dashboard-panel" aria-label="Resumo do dia">
+    <h2>Resumo do dia</h2>
+    <dl class="conta">
+      <div><dt>Vendas</dt><dd>R$ {{ resumo.vendas_total|floatformat:"2g" }}</dd></div>
+      <div><dt>Gastos</dt><dd>R$ {{ resumo.gastos_total|floatformat:"2g" }}</dd></div>
+      <div class="conta__total"><dt>Saldo do dia</dt><dd>R$ {{ resumo.resultado|floatformat:"2g" }}</dd></div>
+      <div><dt>Perdas (indicador)</dt><dd>R$ {{ resumo.perdas_total|floatformat:"2g" }}</dd></div>
+    </dl>
+    <p class="help">O saldo do dia soma <strong>todas</strong> as formas de pagamento. A conta ao lado é só do dinheiro vivo, para conferir a gaveta.</p>
+    {% if resumo.a_definir > 0 %}
+      <div class="notice notice--warning">R$ {{ resumo.a_definir|floatformat:"2g" }} em vendas "A definir": se foram em dinheiro, o esperado acima está menor do que deveria. <a class="btn-link" href="{% url 'fin_caixa' %}?data={{ dia|date:'Y-m-d' }}">Ajustar no caixa</a>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

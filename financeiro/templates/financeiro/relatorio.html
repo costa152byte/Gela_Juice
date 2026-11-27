@@ -1,0 +1,125 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}Relatório de {{ mes_nome }}{% endblock %}
+{% block eyebrow %}CONTROLE DA LOJA{% endblock %}
+{% block titulo %}Relatório do mês{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'financeiro/css/financeiro.css' %}">{% endblock %}
+{% block extra_js %}
+  <script src="{% static 'financeiro/vendor/chart.umd.js' %}"></script>
+  <script src="{% static 'financeiro/js/relatorio.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+{% include "financeiro/_abas.html" %}
+
+<div class="rel-topo">
+  {% include "financeiro/_mes_nav.html" %}
+  <a class="btn btn--secondary btn--small" href="{% url 'fin_exportar' %}?mes={{ mes_valor }}">⬇ Exportar para Excel</a>
+</div>
+
+<h2 class="rel-titulo">{{ mes_nome|capfirst }}</h2>
+{% if not r.mes_completo %}
+  <p class="help">Mês em andamento: números de {{ r.inicio|date:"d/m" }} a {{ r.fim|date:"d/m" }}.
+    A comparação é com o <strong>mesmo trecho</strong> do mês passado ({{ comparacao.inicio|date:"d/m" }} a {{ comparacao.fim|date:"d/m" }}).</p>
+{% else %}
+  <p class="help">Comparação com o mês anterior ({{ comparacao.inicio|date:"d/m" }} a {{ comparacao.fim|date:"d/m" }}).</p>
+{% endif %}
+
+<div class="dashboard-stats">
+  <div class="stat-card">
+    <span class="stat-card__label">Vendas</span>
+    <strong class="stat-card__value">R$ {{ resumo.vendas_total|floatformat:"2g" }}</strong>
+    {% if comparacao.vendas_pct is not None %}
+      <small class="variacao {% if comparacao.vendas_pct > 0 %}variacao--bom{% elif comparacao.vendas_pct < 0 %}variacao--ruim{% endif %}">{% if comparacao.vendas_pct > 0 %}▲{% elif comparacao.vendas_pct < 0 %}▼{% else %}={% endif %} {{ comparacao.vendas_pct|cut:"-"|floatformat:1 }}% vs. período anterior</small>
+    {% else %}<small class="stat-card__note">sem base de comparação</small>{% endif %}
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__label">Gastos</span>
+    <strong class="stat-card__value">R$ {{ resumo.gastos_total|floatformat:"2g" }}</strong>
+    {% if comparacao.gastos_pct is not None %}
+      <small class="variacao {% if comparacao.gastos_pct > 0 %}variacao--ruim{% elif comparacao.gastos_pct < 0 %}variacao--bom{% endif %}">{% if comparacao.gastos_pct > 0 %}▲{% elif comparacao.gastos_pct < 0 %}▼{% else %}={% endif %} {{ comparacao.gastos_pct|cut:"-"|floatformat:1 }}% vs. período anterior</small>
+    {% else %}<small class="stat-card__note">sem base de comparação</small>{% endif %}
+  </div>
+  <div class="stat-card {% if resumo.resultado >= 0 %}stat-card--ok{% else %}stat-card--neg{% endif %}">
+    <span class="stat-card__label">Resultado</span>
+    <strong class="stat-card__value">R$ {{ resumo.resultado|floatformat:"2g" }}</strong>
+    {% if comparacao.resultado_pct is not None %}
+      <small class="variacao {% if comparacao.resultado_pct > 0 %}variacao--bom{% elif comparacao.resultado_pct < 0 %}variacao--ruim{% endif %}">{% if comparacao.resultado_pct > 0 %}▲{% elif comparacao.resultado_pct < 0 %}▼{% else %}={% endif %} {{ comparacao.resultado_pct|cut:"-"|floatformat:1 }}% vs. período anterior</small>
+    {% else %}<small class="stat-card__note">vendas − gastos</small>{% endif %}
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__label">Perdas</span>
+    <strong class="stat-card__value">R$ {{ resumo.perdas_total|floatformat:"2g" }}</strong>
+    <small class="stat-card__note">{% if resumo.perdas_percentual is not None %}{{ resumo.perdas_percentual|floatformat:1 }}% das compras · {% endif %}não entra no resultado</small>
+  </div>
+</div>
+
+{% if resumo.a_definir > 0 %}
+  <div class="notice notice--warning">R$ {{ resumo.a_definir|floatformat:"2g" }} em vendas ainda estão como "A definir". <a class="btn-link" href="{% url 'fin_vendas' %}?mes={{ mes_valor }}&amp;forma_pagamento=a_definir">Ver e ajustar</a></div>
+{% endif %}
+
+<section class="dashboard-panel" aria-labelledby="titulo-grafico">
+  <h2 id="titulo-grafico">Vendas e gastos por dia</h2>
+  {% if resumo.vendas_total > 0 or resumo.gastos_total > 0 %}
+    <div class="grafico">
+      <canvas id="grafico-mes" role="img" aria-label="Gráfico de barras com as vendas de cada dia de {{ mes_nome }} e linha com os gastos. Os mesmos números estão na tabela abaixo."></canvas>
+    </div>
+  {% else %}
+    <p class="dashboard-empty">Nenhum lançamento neste período.</p>
+  {% endif %}
+  {{ serie_json|json_script:"serie-diaria" }}
+
+  <details class="tabela-dias">
+    <summary>Ver os números dia a dia</summary>
+    <div class="table-scroll">
+      <table class="dashboard-table">
+        <thead><tr><th>Dia</th><th>Vendas</th><th>Gastos</th></tr></thead>
+        <tbody>
+          {% for dia in r.serie %}
+            <tr><td>{{ dia.data|date:"d/m (D)" }}</td><td>R$ {{ dia.vendas|floatformat:"2g" }}</td><td>R$ {{ dia.gastos|floatformat:"2g" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<div class="rel-grid">
+  <section class="dashboard-panel" aria-labelledby="t-destaques">
+    <h2 id="t-destaques">Destaques</h2>
+    <dl class="conta">
+      <div><dt>Vendas lançadas</dt><dd>{{ resumo.vendas_quantidade }}</dd></div>
+      <div><dt>Ticket médio</dt><dd>{% if r.ticket_medio is not None %}R$ {{ r.ticket_medio|floatformat:"2g" }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Dias com venda</dt><dd>{{ r.dias_com_venda }}</dd></div>
+      <div><dt>Média por dia com venda</dt><dd>{% if r.media_por_dia_com_venda is not None %}R$ {{ r.media_por_dia_com_venda|floatformat:"2g" }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Melhor dia</dt><dd>{% if r.melhor_dia %}{{ r.melhor_dia.data|date:"d/m" }} · R$ {{ r.melhor_dia.vendas|floatformat:"2g" }}{% else %}—{% endif %}</dd></div>
+    </dl>
+  </section>
+
+  <section class="dashboard-panel" aria-labelledby="t-forma">
+    <h2 id="t-forma">Vendas por forma de pagamento</h2>
+    {% include "financeiro/_barras.html" with itens=por_forma vazio="Sem vendas no período." %}
+  </section>
+
+  <section class="dashboard-panel" aria-labelledby="t-origem">
+    <h2 id="t-origem">Vendas por origem</h2>
+    {% include "financeiro/_barras.html" with itens=por_origem vazio="Sem vendas no período." %}
+  </section>
+
+  <section class="dashboard-panel" aria-labelledby="t-tipo">
+    <h2 id="t-tipo">Gastos por tipo</h2>
+    {% include "financeiro/_barras.html" with itens=por_tipo vazio="Sem gastos no período." %}
+  </section>
+
+  <section class="dashboard-panel" aria-labelledby="t-categoria">
+    <h2 id="t-categoria">Gastos por categoria</h2>
+    {% include "financeiro/_barras.html" with itens=por_categoria vazio="Sem gastos no período." %}
+  </section>
+
+  <section class="dashboard-panel" aria-labelledby="t-motivo">
+    <h2 id="t-motivo">Perdas por motivo</h2>
+    {% include "financeiro/_barras.html" with itens=por_motivo vazio="Nenhuma perda registrada. 🎉" %}
+    <p class="help">Perda é indicador: ela já está nas compras, por isso não é subtraída de novo do resultado.</p>
+  </section>
+</div>
+{% endblock %}

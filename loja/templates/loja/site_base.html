@@ -1,0 +1,38 @@
+{% extends "loja/base.html" %}
+{% load static %}
+
+{% comment %}
+  Estrutura compartilhada por Home e Cardápio: cabeçalho/menu, conteúdo da
+  página (block main), carrinho, barra inferior do celular, modal de
+  detalhes, rodapé e os dados vindos do banco. Cada página só preenche o
+  block main.
+{% endcomment %}
+
+{% block content %}
+  <a class="skip-link" href="#main-content">Ir para o conteúdo principal</a>
+
+  {% include "loja/partials/_header.html" %}
+
+  <main id="main-content">
+    {% block main %}{% endblock %}
+  </main>
+
+  {% include "loja/partials/_carrinho.html" %}
+  {% include "loja/partials/_bottom_nav.html" %}
+  {% include "loja/partials/_modal_produto.html" %}
+  {% include "loja/partials/_footer.html" %}
+  {% include "loja/partials/_templates_js.html" %}
+{% endblock %}
+
+{% block extra_js %}
+  {# json_script escapa </script> e afins: seguro mesmo se um nome de produto tiver caracteres "estranhos". #}
+  {{ produtos_data|json_script:"gela-products-data" }}
+  {{ combos_data|json_script:"gela-combos-data" }}
+  {{ config_data|json_script:"gela-config-data" }}
+  <script>
+    window.GELA_PRODUCTS = JSON.parse(document.getElementById("gela-products-data").textContent);
+    window.GELA_COMBOS = JSON.parse(document.getElementById("gela-combos-data").textContent);
+    window.GELA_CONFIG = JSON.parse(document.getElementById("gela-config-data").textContent);
+  </script>
+  <script src="{% static 'js/main.js' %}" defer></script>
+{% endblock %}

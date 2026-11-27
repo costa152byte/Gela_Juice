@@ -1,0 +1,50 @@
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<template id="product-card-template">
+  <article class="product-card">
+    <div class="product-card__image-wrap">
+      <span class="product-card__badge" hidden>Mais pedido</span>
+      <img class="product-card__image" src="" alt="">
+    </div>
+    <div class="product-card__body">
+      <h3 class="product-card__name">
+        {# botão de verdade dentro do título: quem navega pelo teclado também consegue abrir os detalhes #}
+        <button type="button" class="product-card__open" aria-haspopup="dialog"></button>
+      </h3>
+      <p class="product-card__description"></p>
+      <span class="product-card__more" aria-hidden="true">Ver fotos e detalhes ›</span>
+      <div class="product-card__footer">
+        <span class="product-card__price"></span>
+        <button type="button" class="product-card__add" aria-label="Adicionar ao pedido">+</button>
+      </div>
+    </div>
+  </article>
+</template>
+
+<template id="cart-item-template">
+  <div class="cart-item">
+    <div class="cart-item__info">
+      <p class="cart-item__name"></p>
+      <p class="cart-item__unit-price"></p>
+    </div>
+    <div class="cart-item__quantity">
+      <button class="cart-item__decrease" aria-label="Diminuir quantidade">-</button>
+      <span class="cart-item__count"></span>
+      <button class="cart-item__increase" aria-label="Aumentar quantidade">+</button>
+    </div>
+    <p class="cart-item__subtotal"></p>
+    <button class="cart-item__remove" aria-label="Remover produto">&times;</button>
+  </div>
+</template>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FoodEstablishment",
+  "name": "Gela Juice",
+  "servesCuisine": "Sucos naturais, açaí, salgados",
+  "priceRange": "R$5 - R$30"
+}
+</script>
+
+<script async src="https://www.instagram.com/embed.js"></script>

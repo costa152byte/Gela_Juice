@@ -1,0 +1,19 @@
+{% load static %}
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <img src="{% static 'img/logo.png' %}" alt="Gela Juice" width="120" height="34">
+      <p>Sucos naturais • Açaí • Salgados</p>
+    </div>
+    <nav aria-label="Links do rodapé">
+      <ul class="footer__links">
+        <li><a href="{% url 'cardapio' %}">Cardápio</a></li>
+        <li><a href="{% url 'home' %}#sobre">Sobre</a></li>
+        <li><a href="{% url 'home' %}#localizacao">Localização</a></li>
+        <li><a href="#" id="footer-whatsapp-link" target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a href="{{ config.instagram_url }}" target="_blank" rel="noopener">Instagram</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="footer__copy">© <span id="current-year"></span> Gela Juice — Todos os direitos reservados.</p>
+</footer>

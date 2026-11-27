@@ -1,0 +1,29 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}{% if venda %}Editar venda{% else %}Nova venda{% endif %}{% endblock %}
+{% block eyebrow %}CONTROLE DA LOJA{% endblock %}
+{% block titulo %}{% if venda %}Editar venda{% else %}Nova venda{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'financeiro/css/financeiro.css' %}">{% endblock %}
+
+{% block content %}
+{% include "financeiro/_abas.html" %}
+<form method="post" class="dashboard-panel dashboard-panel--narrow" novalidate>
+  {% csrf_token %}
+  {% if venda.pedido_id %}
+    <div class="notice">Esta venda veio do <strong>pedido #{{ venda.pedido_id }}</strong>. Valor, data e origem são do pedido; aqui você só acerta a forma de pagamento e a observação.</div>
+  {% endif %}
+  {% if form.non_field_errors %}<div class="notice notice--error">{{ form.non_field_errors }}</div>{% endif %}
+  {% include "painel/_campo.html" with campo=form.valor %}
+  {% include "painel/_campo.html" with campo=form.forma_pagamento %}
+  <div class="field-row">
+    {% include "painel/_campo.html" with campo=form.data %}
+    {% include "painel/_campo.html" with campo=form.origem %}
+  </div>
+  {% include "painel/_campo.html" with campo=form.observacao %}
+  <div class="form-actions">
+    <button type="submit" class="btn btn--primary">Salvar venda</button>
+    <a class="btn btn--ghost" href="{% url 'fin_caixa' %}{% if venda %}?data={{ venda.data|date:'Y-m-d' }}{% endif %}">Cancelar</a>
+    {% if venda and not venda.pedido_id %}<a class="btn-link btn-link--danger" href="{% url 'fin_venda_excluir' venda.pk %}">Excluir venda</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

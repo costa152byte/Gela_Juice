@@ -1,0 +1,13 @@
+{% extends "loja/site_base.html" %}
+
+{% block title %}Cardápio | Gela Juice — Sucos Naturais, Açaí e Salgados{% endblock %}
+
+{% comment %}
+  Página do cardápio completo: busca, filtros e combos. Os produtos vêm
+  do banco (painel -> Cardápio) e são montados pelo main.js.
+{% endcomment %}
+
+{% block main %}
+  {% include "loja/partials/_cardapio.html" %}
+  {% include "loja/partials/_combos.html" %}
+{% endblock %}

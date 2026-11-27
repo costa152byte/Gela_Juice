@@ -1,0 +1,32 @@
+{% comment %} Janela de detalhes do produto (abre ao clicar num card).
+   Usa o elemento nativo <dialog>: o navegador já cuida do foco preso
+   dentro da janela, da tecla ESC e do fundo escurecido. O conteúdo é
+   preenchido pelo main.js (função openProductModal).
+{% endcomment %}
+<dialog class="product-modal" id="product-modal" aria-labelledby="product-modal-title">
+  <div class="product-modal__inner">
+    <button type="button" class="product-modal__close" id="product-modal-close" aria-label="Fechar detalhes do produto">&times;</button>
+
+    <div class="product-modal__gallery">
+      <div class="product-modal__stage" id="product-modal-stage">
+        <img class="product-modal__image" id="product-modal-image" src="" alt="" hidden>
+        <span class="product-modal__emoji" id="product-modal-emoji" aria-hidden="true" hidden></span>
+
+        <button type="button" class="product-modal__nav product-modal__nav--prev" id="product-modal-prev" aria-label="Foto anterior" hidden>‹</button>
+        <button type="button" class="product-modal__nav product-modal__nav--next" id="product-modal-next" aria-label="Próxima foto" hidden>›</button>
+        <span class="product-modal__counter" id="product-modal-counter" aria-live="polite" hidden></span>
+      </div>
+      <ul class="product-modal__thumbs" id="product-modal-thumbs" aria-label="Fotos do produto" hidden></ul>
+    </div>
+
+    <div class="product-modal__info">
+      <span class="product-modal__category" id="product-modal-category"></span>
+      <h2 class="product-modal__title" id="product-modal-title"></h2>
+      <p class="product-modal__description" id="product-modal-description"></p>
+      <div class="product-modal__footer">
+        <span class="product-modal__price" id="product-modal-price"></span>
+        <button type="button" class="btn btn--primary product-modal__add" id="product-modal-add">Adicionar ao pedido</button>
+      </div>
+    </div>
+  </div>
+</dialog>

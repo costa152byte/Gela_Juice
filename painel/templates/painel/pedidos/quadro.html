@@ -1,0 +1,23 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}Pedidos{% endblock %}
+{% block eyebrow %}PEDIDOS{% endblock %}
+{% block titulo %}Pedidos{% endblock %}
+{% block extra_js %}<script src="{% static 'painel/js/pedidos.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<div class="avisos" data-notificador data-url="{% url 'painel_pedidos_novos' %}" data-ultimo-id="{{ ultimo_id }}">
+  <button type="button" class="btn btn--small btn--ghost" id="btn-som" aria-pressed="false">🔕 Som desligado — toque para ligar</button>
+  <p class="help">Esta tela confere pedidos novos a cada 10 segundos e avisa com som, no título da aba e na tela.
+    Deixe-a aberta. Navegadores podem atrasar os avisos se a aba ficar escondida por muito tempo.</p>
+</div>
+
+{% comment %}
+  O quadro inteiro é trocado pelo servidor a cada ação (HTMX) e a cada 30s, ou
+  quando o aviso de pedido novo dispara o evento "quadro-atualizar".
+{% endcomment %}
+<div id="quadro" class="quadro"
+     hx-get="{% url 'painel_pedidos_quadro' %}" hx-trigger="quadro-atualizar from:body, every 30s" hx-swap="innerHTML">
+  {% include "painel/pedidos/_colunas.html" %}
+</div>
+{% endblock %}

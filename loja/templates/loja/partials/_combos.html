@@ -1,0 +1,25 @@
+{% comment %}
+  Combos vêm do banco (painel -> Combos). Se não houver nenhum ativo, a
+  seção inteira some. Clicar adiciona o combo ao carrinho.
+{% endcomment %}
+{% if combos %}
+<section class="combos" id="combos" aria-labelledby="combos-title">
+  <div class="container">
+    <h2 id="combos-title" class="section-title">Combinações que valem a pena</h2>
+
+    <div class="combo-grid">
+      {% for combo in combos %}
+        <article class="combo-card{% if not combo.disponivel %} combo-card--soldout{% endif %}">
+          <h3 class="combo-card__title">{{ combo.nome }}</h3>
+          <p class="combo-card__composition">{{ combo.composicao }}</p>
+          {% if combo.descricao %}<p class="combo-card__description">{{ combo.descricao }}</p>{% endif %}
+          <p class="combo-card__price">R$ {{ combo.preco }}</p>
+          <button type="button" class="btn btn--secondary combo-card__btn" data-combo-id="combo-{{ combo.id }}"{% if not combo.disponivel %} disabled{% endif %}>
+            {% if combo.disponivel %}Quero esse combo{% else %}Esgotado{% endif %}
+          </button>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,38 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}{% if despesa %}Editar gasto{% else %}Novo gasto{% endif %}{% endblock %}
+{% block eyebrow %}CONTROLE DA LOJA{% endblock %}
+{% block titulo %}{% if despesa %}Editar gasto{% else %}Novo gasto{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'financeiro/css/financeiro.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'financeiro/js/financeiro.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+{% include "financeiro/_abas.html" %}
+<form method="post" enctype="multipart/form-data" class="dashboard-panel dashboard-panel--narrow" data-despesa-form novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="notice notice--error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="field-row">
+    {% include "painel/_campo.html" with campo=form.valor %}
+    {% include "painel/_campo.html" with campo=form.tipo %}
+  </div>
+  {% include "painel/_campo.html" with campo=form.descricao %}
+  <div data-so-perda>{% include "painel/_campo.html" with campo=form.motivo %}</div>
+  <div class="field-row">
+    {% include "painel/_campo.html" with campo=form.categoria %}
+    <div data-nao-perda>{% include "painel/_campo.html" with campo=form.fornecedor %}</div>
+  </div>
+  <datalist id="categorias-sugeridas">{% for c in categorias %}<option value="{{ c }}">{% endfor %}</datalist>
+  <div class="field-row">
+    {% include "painel/_campo.html" with campo=form.data %}
+    <div data-nao-perda>{% include "painel/_campo.html" with campo=form.pago_com %}</div>
+  </div>
+  {% if despesa and despesa.comprovante %}<p><a class="btn-link" href="{{ despesa.comprovante.url }}" target="_blank" rel="noopener">Ver foto atual da nota</a></p>{% endif %}
+  {% include "painel/_campo.html" with campo=form.comprovante %}
+  <p class="help">A foto é redimensionada e comprimida automaticamente — pode tirar direto do celular.</p>
+  <div class="form-actions">
+    <button type="submit" class="btn btn--primary">Salvar gasto</button>
+    <a class="btn btn--ghost" href="{% url 'fin_caixa' %}{% if despesa %}?data={{ despesa.data|date:'Y-m-d' }}{% endif %}">Cancelar</a>
+    {% if despesa %}<a class="btn-link btn-link--danger" href="{% url 'fin_despesa_excluir' despesa.pk %}">Excluir gasto</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

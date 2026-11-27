@@ -1,0 +1,16 @@
+{% extends "painel/base.html" %}
+{% block title %}Combos{% endblock %}
+{% block eyebrow %}CARDÁPIO{% endblock %}
+{% block titulo %}Combos{% endblock %}
+
+{% block content %}
+  <div class="toolbar">
+    <p class="toolbar__hint">
+      Combos têm preço fechado e aparecem no site e no cardápio. Quando não der para fazer um, desligue
+      <em>Disponível hoje</em> — ele aparece como "Esgotado".
+    </p>
+    <a class="btn btn--primary" href="{% url 'painel_combo_novo' %}">+ Novo combo</a>
+  </div>
+
+  {% include "painel/combos/_tabela_combos.html" %}
+{% endblock %}

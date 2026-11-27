@@ -1,0 +1,25 @@
+{% extends "loja/base.html" %}
+{% load static %}
+{% block title %}{% if sucesso %}Pagamento confirmado{% else %}Pagamento não concluído{% endif %} — Gela Juice{% endblock %}
+
+{% block content %}
+<div class="dashboard-login">
+  <div class="dashboard-login__card">
+    <img src="{% static 'img/logo.png' %}" alt="Gela Juice" class="dashboard-login__logo">
+    {% if sucesso %}
+      <h1>Pagamento recebido 🎉</h1>
+      <p class="dashboard-login__subtitle">
+        Seu pedido {% if pedido_id %}#{{ pedido_id }}{% endif %} foi registrado.
+        A Gela Juice vai confirmar o preparo em breve.
+      </p>
+    {% else %}
+      <h1>Não foi possível concluir</h1>
+      <p class="dashboard-login__subtitle">
+        O pagamento do pedido {% if pedido_id %}#{{ pedido_id }}{% endif %} não foi concluído.
+        Você pode tentar novamente ou finalizar pelo WhatsApp.
+      </p>
+    {% endif %}
+    <a href="{% url 'home' %}" class="btn btn--primary dashboard-login__submit">Voltar para o site</a>
+  </div>
+</div>
+{% endblock %}

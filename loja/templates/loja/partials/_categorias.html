@@ -1,0 +1,13 @@
+<section class="category-nav" aria-labelledby="category-nav-title">
+  <div class="container">
+    <h2 id="category-nav-title" class="section-title section-title--center">Escolha o que você está procurando</h2>
+    <div class="category-nav__grid">
+      {% for categoria in menu_categorias %}
+        <a class="category-card" href="{% url 'cardapio' %}?categoria={{ categoria.slug }}{% if categoria.slug == 'combos' %}#combos{% endif %}">
+          <span class="category-card__icon" aria-hidden="true">{{ categoria.emoji }}</span>
+          <span class="category-card__label">{{ categoria.label }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>

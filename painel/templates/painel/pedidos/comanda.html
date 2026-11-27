@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Comanda #{{ pedido.pk }}</title>
+  {% comment %}
+    Comanda para impressora térmica de 80mm (ou papel comum). O CSS de impressão
+    tira os botões e ajusta a largura. `?imprimir=1` abre a janela de impressão sozinho.
+  {% endcomment %}
+  <style>
+    @page { size: 80mm auto; margin: 3mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Courier New", Courier, monospace; font-size: 14px; line-height: 1.35; color: #000; background: #fff; }
+    .comanda { width: 72mm; max-width: 100%; margin: 0 auto; padding: 8px 4px; }
+    h1 { margin: 0; text-align: center; font-size: 20px; }
+    .centro { text-align: center; }
+    .linha { border-top: 1px dashed #000; margin: 8px 0; }
+    .grande { font-size: 24px; font-weight: 700; text-align: center; margin: 6px 0; }
+    .item { display: flex; gap: 8px; font-size: 16px; margin: 4px 0; }
+    .item b { min-width: 34px; }
+    .caixa { border: 2px solid #000; padding: 6px; margin: 8px 0; font-weight: 700; }
+    .total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; }
+    .nao-imprimir { text-align: center; margin: 14px 0; }
+    .nao-imprimir button { padding: 10px 22px; font-size: 16px; cursor: pointer; }
+    @media screen { body { background: #eee; } .comanda { background: #fff; margin: 16px auto; box-shadow: 0 2px 12px rgba(0,0,0,.2); } }
+    @media print { .nao-imprimir { display: none; } .comanda { width: auto; margin: 0; padding: 0; } }
+  </style>
+</head>
+<body>
+  <main class="comanda">
+    <h1>{{ loja.nome|default:"Gela Juice" }}</h1>
+    <p class="centro">{{ pedido.criado_em|date:"d/m/Y H:i" }}</p>
+    <p class="grande">PEDIDO #{{ pedido.pk }}</p>
+    <div class="linha"></div>
+
+    <p><b>Cliente:</b> {{ pedido.nome_cliente }}</p>
+    {% if pedido.telefone_cliente %}<p><b>Fone:</b> {{ pedido.telefone_cliente }}</p>{% endif %}
+    {% if pedido.forma_entrega == "entrega" %}
+      <div class="caixa">ENTREGA<br>{{ pedido.endereco_entrega|default:"(endereço a combinar)" }}</div>
+    {% else %}
+      <div class="caixa">RETIRADA NA LOJA</div>
+    {% endif %}
+    <div class="linha"></div>
+
+    {% for item in itens %}
+      <div class="item"><b>{{ item.quantidade }}x</b><span>{{ item.nome_produto }}</span></div>
+    {% endfor %}
+    <div class="linha"></div>
+
+    {% if pedido.observacoes %}<div class="caixa">OBS: {{ pedido.observacoes }}</div>{% endif %}
+
+    <div class="total"><span>TOTAL</span><span>R$ {{ pedido.total|floatformat:"2g" }}</span></div>
+    <p class="centro"><b>{% if pago_online %}PAGO ONLINE ✓{% else %}A RECEBER{% endif %}</b></p>
+  </main>
+
+  <div class="nao-imprimir">
+    <button type="button" onclick="window.print()">🖨 Imprimir</button>
+    <button type="button" onclick="window.close()">Fechar</button>
+  </div>
+  {% if imprimir %}<script>window.addEventListener("load", function () { window.print(); });</script>{% endif %}
+</body>
+</html>

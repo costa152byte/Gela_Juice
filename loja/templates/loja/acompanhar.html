@@ -1,0 +1,65 @@
+{% extends "loja/site_base.html" %}
+{% load static %}
+{% block title %}Pedido #{{ pedido.pk }} | Gela Juice{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body_class %}pagina-acompanhamento{% endblock %}
+
+{% comment %}
+  Página PESSOAL do cliente: só quem tem o link (com o código aleatório) chega
+  aqui. Não mostra telefone. Atualiza sozinha enquanto o pedido não termina.
+{% endcomment %}
+
+{% block main %}
+<section class="track" id="track" aria-labelledby="track-titulo"
+         data-status="{{ acompanhamento.status }}"
+         data-final="{% if acompanhamento.final %}true{% else %}false{% endif %}"
+         data-status-url="{{ status_url }}">
+  <div class="container track__inner">
+    <p class="track__eyebrow">Pedido #{{ pedido.pk }}</p>
+    <h1 id="track-titulo" class="section-title">{% if primeiro_nome %}{{ primeiro_nome }}, acompanhe{% else %}Acompanhe{% endif %} seu pedido</h1>
+
+    <div class="track__status{% if acompanhamento.cancelado %} track__status--cancelado{% elif acompanhamento.final %} track__status--pronto{% endif %}" role="status" aria-live="polite">
+      <strong>{{ acompanhamento.rotulo }}</strong>
+      {% if not acompanhamento.final %}<span>Esta página se atualiza sozinha.</span>{% endif %}
+    </div>
+
+    {% if acompanhamento.cancelado %}
+      <p class="track__aviso">Seu pedido foi cancelado. Se tiver alguma dúvida, <a href="https://wa.me/{{ config.whatsapp_numero }}" target="_blank" rel="noopener">fale com a gente no WhatsApp</a>.</p>
+    {% else %}
+      <ol class="timeline" aria-label="Etapas do pedido">
+        {% for etapa in acompanhamento.etapas %}
+          <li class="timeline__item{% if etapa.feita %} is-done{% endif %}{% if etapa.atual %} is-current{% endif %}"{% if etapa.atual %} aria-current="step"{% endif %}>
+            <span class="timeline__dot" aria-hidden="true">{% if etapa.feita %}✓{% endif %}</span>
+            <span class="timeline__label">{{ etapa.rotulo }}</span>
+            {% if etapa.hora %}<span class="timeline__hora">{{ etapa.hora }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+
+    <div class="track__card">
+      <h2>Seu pedido</h2>
+      <ul class="track__itens">
+        {% for item in itens %}
+          <li><span>{{ item.quantidade }}× {{ item.nome_produto }}</span><strong>R$ {{ item.subtotal|floatformat:"2g" }}</strong></li>
+        {% endfor %}
+      </ul>
+      <p class="track__total"><span>Total</span><strong>R$ {{ pedido.total|floatformat:"2g" }}</strong></p>
+
+      {% if pedido.forma_entrega == "entrega" %}
+        <p class="track__entrega"><strong>Entrega em:</strong> {{ pedido.endereco_entrega|default:"endereço combinado pelo WhatsApp" }}</p>
+      {% else %}
+        <p class="track__entrega"><strong>Retirada em:</strong> {{ config.endereco }}{% if config.cidade %} — {{ config.cidade }}{% endif %}</p>
+      {% endif %}
+      {% if pedido.observacoes %}<p class="track__entrega"><strong>Observações:</strong> {{ pedido.observacoes }}</p>{% endif %}
+    </div>
+
+    <p class="track__ajuda">Dúvidas? <a href="https://wa.me/{{ config.whatsapp_numero }}" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/acompanhar.js' %}" defer></script>
+{% endblock %}

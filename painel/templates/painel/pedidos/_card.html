@@ -1,0 +1,40 @@
+{% comment %}Um pedido no quadro. Precisa de `p`, já preparado por painel/pedidos.py.{% endcomment %}
+<article class="pedido-card{% if p.atrasado %} is-atrasado{% endif %}" id="pedido-{{ p.pk }}" data-id="{{ p.pk }}">
+  <header class="pedido-card__topo">
+    <strong>#{{ p.pk }}</strong>
+    <span class="pedido-card__quando" title="{{ p.desde|date:'d/m H:i' }}">{% if p.agora_mesmo %}agora{% else %}há {{ p.desde|timesince }}{% endif %}</span>
+    {% if p.atrasado %}<span class="tag tag--warn">⚠ aguardando</span>{% endif %}
+  </header>
+
+  <p class="pedido-card__cliente">{{ p.nome_cliente }}</p>
+  <p class="pedido-card__entrega">
+    {% if p.forma_entrega == "entrega" %}🛵 Entrega — {{ p.endereco_entrega|default:"endereço a combinar" }}{% else %}🏪 Retirada na loja{% endif %}
+  </p>
+
+  <ul class="pedido-card__itens">
+    {% for item in p.itens.all %}<li><strong>{{ item.quantidade }}×</strong> {{ item.nome_produto }}</li>{% endfor %}
+  </ul>
+  {% if p.observacoes %}<p class="pedido-card__obs">📝 {{ p.observacoes }}</p>{% endif %}
+
+  <p class="pedido-card__total">R$ {{ p.total|floatformat:"2g" }}{% if p.pago_online %} <span class="tag tag--ok">Pago online</span>{% endif %}</p>
+
+  <footer class="pedido-card__acoes">
+    {% if p.acao_rotulo %}
+      <form method="post" action="{% url 'painel_pedido_avancar' p.pk %}"
+            hx-post="{% url 'painel_pedido_avancar' p.pk %}" hx-target="#quadro" hx-swap="innerHTML">
+        {% csrf_token %}<input type="hidden" name="de" value="{{ p.status }}">
+        <button type="submit" class="btn btn--small btn--primary">{{ p.acao_rotulo }}</button>
+      </form>
+    {% endif %}
+    {% if p.whatsapp_url %}<a class="btn-link" href="{{ p.whatsapp_url }}" target="_blank" rel="noopener">💬 WhatsApp</a>{% endif %}
+    <a class="btn-link" href="{% url 'painel_pedido_comanda' p.pk %}?imprimir=1" target="_blank" rel="noopener">🖨 Comanda</a>
+    {% if p.pode_cancelar %}
+      <form method="post" action="{% url 'painel_pedido_cancelar' p.pk %}"
+            hx-post="{% url 'painel_pedido_cancelar' p.pk %}" hx-target="#quadro" hx-swap="innerHTML"
+            hx-confirm="Cancelar o pedido #{{ p.pk }} de {{ p.nome_cliente }}?">
+        {% csrf_token %}<input type="hidden" name="de" value="{{ p.status }}">
+        <button type="submit" class="btn-link btn-link--danger">Cancelar</button>
+      </form>
+    {% endif %}
+  </footer>
+</article>

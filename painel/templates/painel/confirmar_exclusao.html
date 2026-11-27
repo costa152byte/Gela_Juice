@@ -1,0 +1,14 @@
+{% extends "painel/base.html" %}
+{% block title %}Confirmar exclusão{% endblock %}
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block content %}
+  <div class="dashboard-panel dashboard-panel--narrow">
+    <p>{{ aviso }}</p>
+    <form method="post" class="form-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--danger">Sim, excluir</button>
+      <a class="btn btn--ghost" href="{% url voltar_url %}">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}

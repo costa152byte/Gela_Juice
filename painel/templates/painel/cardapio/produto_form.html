@@ -1,0 +1,98 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}{% if produto %}Editar produto{% else %}Novo produto{% endif %}{% endblock %}
+{% block eyebrow %}CARDÁPIO{% endblock %}
+{% block titulo %}{% if produto %}Editar “{{ produto.nome }}”{% else %}Novo produto{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="editor" novalidate>
+  {% csrf_token %}
+
+  <div class="editor__main">
+    {% if form.non_field_errors %}<div class="notice notice--error">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="dashboard-panel">
+      <h2>Informações</h2>
+      {% include "painel/_campo.html" with campo=form.nome %}
+      <div class="field-row">
+        {% include "painel/_campo.html" with campo=form.categoria %}
+        {% include "painel/_campo.html" with campo=form.preco %}
+      </div>
+      {% include "painel/_campo.html" with campo=form.descricao %}
+      {% include "painel/_campo.html" with campo=form.descricao_longa %}
+    </div>
+
+    <div class="dashboard-panel">
+      <h2>Foto principal</h2>
+      {% if produto and produto.imagem %}
+        <img class="current-photo" src="{{ produto.imagem.url }}" alt="Foto atual de {{ produto.nome }}" width="160" height="120">
+      {% endif %}
+      {% include "painel/_campo.html" with campo=form.imagem %}
+      <p class="help">As fotos são redimensionadas e comprimidas automaticamente — pode enviar direto do celular.</p>
+    </div>
+
+    <div class="dashboard-panel">
+      <h2>Fotos extras</h2>
+      <p class="help">Aparecem na janela que abre quando o cliente toca no produto. Quer mais campos? Salve e abra o produto de novo.</p>
+      {{ formset.management_form }}
+      {% if formset.non_form_errors %}<div class="notice notice--error">{{ formset.non_form_errors }}</div>{% endif %}
+      {% for f in formset %}
+        <div class="photo-row">
+          {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+          {% if f.instance.pk and f.instance.imagem %}
+            <img class="photo-row__thumb" src="{{ f.instance.imagem.url }}" alt="Foto extra {{ forloop.counter }}" width="72" height="72" loading="lazy">
+          {% endif %}
+          <div class="photo-row__fields">
+            <label class="sr-only" for="{{ f.imagem.id_for_label }}">Foto extra {{ forloop.counter }}</label>
+            {{ f.imagem }}
+            <div class="photo-row__meta">
+              <label class="sr-only" for="{{ f.legenda.id_for_label }}">Legenda</label>{{ f.legenda }}
+              <label class="sr-only" for="{{ f.ordem.id_for_label }}">Ordem</label>{{ f.ordem }}
+            </div>
+            {% for erro in f.imagem.errors %}<p class="error">{{ erro }}</p>{% endfor %}
+          </div>
+          {% if f.instance.pk %}
+            <label class="check-inline">{{ f.DELETE }} Remover</label>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="dashboard-panel">
+      <h2>Visibilidade</h2>
+      {% include "painel/_campo.html" with campo=form.disponivel %}
+      {% include "painel/_campo.html" with campo=form.ativo %}
+      {% include "painel/_campo.html" with campo=form.destaque %}
+      {% include "painel/_campo.html" with campo=form.acompanhamento %}
+      {% include "painel/_campo.html" with campo=form.ordem %}
+    </div>
+
+    <div class="form-actions form-actions--sticky">
+      <button type="submit" class="btn btn--primary">Salvar produto</button>
+      <a class="btn btn--ghost" href="{% url 'painel_cardapio' %}">Cancelar</a>
+      {% if produto %}<a class="btn-link btn-link--danger" href="{% url 'painel_produto_excluir' produto.pk %}">Excluir produto</a>{% endif %}
+    </div>
+  </div>
+
+  {# Pré-visualização: o painel.js atualiza este card enquanto você digita #}
+  <aside class="editor__preview" aria-label="Pré-visualização do card" data-produto-preview
+         data-imagem-atual="{% if produto and produto.imagem %}{{ produto.imagem.url }}{% endif %}">
+    <h2>Como vai aparecer no site</h2>
+    <article class="product-card is-visible" id="preview-card">
+      <div class="product-card__image-wrap">
+        <span class="product-card__badge" id="preview-badge" hidden></span>
+        <img class="product-card__image" id="preview-img" src="" alt="" hidden>
+        <span class="product-card__emoji" id="preview-emoji" aria-hidden="true"></span>
+      </div>
+      <div class="product-card__body">
+        <h3 class="product-card__name" id="preview-nome">Nome do produto</h3>
+        <p class="product-card__description" id="preview-descricao">A descrição curta aparece aqui.</p>
+        <div class="product-card__footer">
+          <span class="product-card__price" id="preview-preco">R$ 0,00</span>
+          <span class="product-card__add" aria-hidden="true">+</span>
+        </div>
+      </div>
+    </article>
+  </aside>
+</form>
+{% endblock %}

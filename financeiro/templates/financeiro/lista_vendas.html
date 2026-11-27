@@ -1,0 +1,68 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}Vendas de {{ mes_nome }}{% endblock %}
+{% block eyebrow %}CONTROLE DA LOJA{% endblock %}
+{% block titulo %}Vendas{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'financeiro/css/financeiro.css' %}">{% endblock %}
+
+{% block content %}
+{% include "financeiro/_abas.html" %}
+{% include "financeiro/_mes_nav.html" %}
+
+<form method="get" class="filtros" aria-label="Filtrar vendas">
+  <input type="hidden" name="mes" value="{{ mes_valor }}">
+  <label class="sr-only" for="f-forma">Pagamento</label>
+  <select id="f-forma" name="forma_pagamento">
+    <option value="">Todos os pagamentos</option>
+    <option value="dinheiro"{% if filtros.forma_pagamento == "dinheiro" %} selected{% endif %}>Dinheiro</option>
+    <option value="pix"{% if filtros.forma_pagamento == "pix" %} selected{% endif %}>Pix</option>
+    <option value="debito"{% if filtros.forma_pagamento == "debito" %} selected{% endif %}>Débito</option>
+    <option value="credito"{% if filtros.forma_pagamento == "credito" %} selected{% endif %}>Crédito</option>
+    <option value="online"{% if filtros.forma_pagamento == "online" %} selected{% endif %}>Online (site)</option>
+    <option value="a_definir"{% if filtros.forma_pagamento == "a_definir" %} selected{% endif %}>A definir</option>
+  </select>
+  <label class="sr-only" for="f-origem">Origem</label>
+  <select id="f-origem" name="origem">
+    <option value="">Todas as origens</option>
+    <option value="balcao"{% if filtros.origem == "balcao" %} selected{% endif %}>Balcão</option>
+    <option value="whatsapp"{% if filtros.origem == "whatsapp" %} selected{% endif %}>WhatsApp</option>
+    <option value="site"{% if filtros.origem == "site" %} selected{% endif %}>Site</option>
+  </select>
+  <label class="sr-only" for="f-q">Buscar</label>
+  <input type="search" id="f-q" name="q" value="{{ filtros.q }}" placeholder="Buscar na observação">
+  <button type="submit" class="btn btn--small btn--ghost">Filtrar</button>
+  {% if filtros %}<a class="btn-link" href="?mes={{ mes_valor }}">Limpar filtros</a>{% endif %}
+</form>
+
+<p class="lista-total"><strong>{{ quantidade }}</strong> venda{{ quantidade|pluralize }} · total <strong>R$ {{ total|floatformat:"2g" }}</strong>
+  <a class="btn-link" href="{% url 'fin_venda_nova' %}">+ Lançar venda</a></p>
+
+<section class="dashboard-panel">
+  {% if registros %}
+    <div class="table-scroll">
+      <table class="dashboard-table lanc-table">
+        <thead><tr><th>Data</th><th>Hora</th><th>Valor</th><th>Pagamento</th><th>Origem</th><th>Observação</th><th>Ações</th></tr></thead>
+        <tbody>
+          {% for v in registros %}
+            <tr{% if v.forma_pagamento == "a_definir" %} class="lanc-row--alerta"{% endif %}>
+              <td data-label="Data">{{ v.data|date:"d/m/Y" }}</td>
+              <td data-label="Hora">{{ v.criado_em|time:"H:i" }}</td>
+              <td data-label="Valor"><strong>R$ {{ v.valor|floatformat:"2g" }}</strong></td>
+              <td data-label="Pagamento">{{ v.get_forma_pagamento_display }}</td>
+              <td data-label="Origem">{{ v.get_origem_display }}</td>
+              <td data-label="Observação">{{ v.observacao|default:"—" }}</td>
+              <td class="col-acoes" data-label="Ações">
+                <a class="btn-link" href="{% url 'fin_venda_editar' v.pk %}">Editar</a>
+                {% if not v.pedido_id %}<a class="btn-link btn-link--danger" href="{% url 'fin_venda_excluir' v.pk %}">Excluir</a>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "financeiro/_paginacao.html" %}
+  {% else %}
+    <p class="dashboard-empty">Nenhuma venda encontrada neste período{% if filtros %} com esses filtros{% endif %}.</p>
+  {% endif %}
+</section>
+{% endblock %}

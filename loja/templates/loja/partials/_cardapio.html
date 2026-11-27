@@ -1,0 +1,46 @@
+{% comment %}
+  Cardápio completo: título, busca, filtros e grade de produtos.
+  Os cards são montados pelo main.js a partir de window.GELA_PRODUCTS
+  (vem do banco). Clicar num card abre o modal (_modal_produto.html).
+{% endcomment %}
+<section class="menu menu--page" id="cardapio" aria-labelledby="menu-title">
+  <div class="container">
+    <h1 id="menu-title" class="section-title">Nosso Cardápio</h1>
+    <p class="section-subtitle">Escolha seus favoritos e monte seu pedido. Toque num produto para ver mais fotos e detalhes.</p>
+
+    <div class="menu__toolbar">
+      <div class="menu__search">
+        <label class="sr-only" for="menu-search">Buscar no cardápio</label>
+        <svg class="menu__search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="search" id="menu-search" class="menu__search-input" placeholder="Buscar: manga, frango, açaí..." autocomplete="off">
+      </div>
+      {% include "loja/partials/_cardapio_filtros.html" %}
+    </div>
+
+    <p class="menu__empty" id="menu-empty" role="status" hidden>Não encontramos nada com esse nome. Tente outra palavra.</p>
+
+    <div class="product-grid" id="menu-products">
+      {# Fallback para quem está com JavaScript desligado #}
+      <noscript>
+        {% for produto in produtos %}
+          <article class="product-card is-visible">
+            <div class="product-card__image-wrap">
+              {% if produto.imagem %}
+                <img class="product-card__image" src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
+              {% else %}
+                {{ produto.emoji_categoria }}
+              {% endif %}
+            </div>
+            <div class="product-card__body">
+              <h3 class="product-card__name">{{ produto.nome }}</h3>
+              <p class="product-card__description">{{ produto.descricao_para_modal }}</p>
+              <div class="product-card__footer">
+                <span class="product-card__price">R$ {{ produto.preco }}</span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </noscript>
+    </div>
+  </div>
+</section>

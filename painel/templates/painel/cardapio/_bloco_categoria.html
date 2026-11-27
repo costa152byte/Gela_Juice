@@ -1,0 +1,36 @@
+{% comment %}
+  Uma categoria inteira (título + tabela). Também é devolvido pelo servidor
+  quando alguém usa ↑ ↓ (HTMX troca só este bloco).
+{% endcomment %}
+<section class="cat-block" id="bloco-{{ bloco.slug }}" aria-labelledby="cat-{{ bloco.slug }}-titulo">
+  <div class="cat-block__header">
+    <h2 id="cat-{{ bloco.slug }}-titulo"><span aria-hidden="true">{{ bloco.emoji }}</span> {{ bloco.label }} <small>({{ bloco.produtos|length }})</small></h2>
+    <a class="btn btn--small btn--ghost" href="{% url 'painel_produto_novo' %}?categoria={{ bloco.slug }}">+ Adicionar</a>
+  </div>
+
+  {% if bloco.produtos %}
+    <div class="table-scroll">
+      <table class="dashboard-table cardapio-table">
+        <thead>
+          <tr>
+            <th class="col-handle"><span class="sr-only">Mover</span></th>
+            <th class="col-foto"><span class="sr-only">Foto</span></th>
+            <th>Produto</th>
+            <th>Preço</th>
+            <th>Disponível hoje</th>
+            <th>No site</th>
+            <th>Destaque</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody data-reorder-url="{% url 'painel_produto_reordenar' %}">
+          {% for produto in bloco.produtos %}
+            {% include "painel/cardapio/_linha_produto.html" %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="dashboard-empty">Nenhum produto nesta categoria ainda.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,18 @@
+{% extends "painel/base.html" %}
+{% block title %}Cardápio{% endblock %}
+{% block eyebrow %}CARDÁPIO{% endblock %}
+{% block titulo %}Cardápio{% endblock %}
+
+{% block content %}
+  <div class="toolbar">
+    <p class="toolbar__hint">
+      <strong>Esgotou algo?</strong> Desligue a chave <em>Disponível hoje</em>: o item continua no site, marcado como
+      "Esgotado". Altere o preço direto na tabela. Arraste <span aria-hidden="true">⋮⋮</span> (ou use ↑ ↓) para mudar a ordem.
+    </p>
+    <a class="btn btn--primary" href="{% url 'painel_produto_novo' %}">+ Novo produto</a>
+  </div>
+
+  {% for bloco in blocos %}
+    {% include "painel/cardapio/_bloco_categoria.html" %}
+  {% endfor %}
+{% endblock %}

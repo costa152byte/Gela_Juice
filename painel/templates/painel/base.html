@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Painel{% endblock %} — Gela Juice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  {# style.css traz as cores/botões da marca e os cards de produto (usados na pré-visualização) #}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'painel/css/painel.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+{# hx-headers: o HTMX manda o token CSRF em toda requisição POST #}
+<body class="painel" data-csrf="{{ csrf_token }}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% block body %}
+  {% with rota=request.resolver_match.url_name|default:"" %}
+  <div class="dashboard-shell">
+    <aside class="dashboard-sidebar">
+      <div class="dashboard-brand">
+        <span class="dashboard-brand-mark">GJ</span>
+        <div><strong>Gela Juice</strong><small>Painel</small></div>
+      </div>
+      <nav class="dashboard-nav" aria-label="Painel">
+        <a href="{% url 'dashboard' %}"{% if rota == 'dashboard' %} class="active" aria-current="page"{% endif %}>⌂ Visão geral</a>
+        <a href="{% url 'painel_cardapio' %}"{% if rota == 'painel_cardapio' or 'produto' in rota %} class="active" aria-current="page"{% endif %}>🥤 Cardápio</a>
+        <a href="{% url 'painel_combos' %}"{% if 'combo' in rota %} class="active" aria-current="page"{% endif %}>🔥 Combos</a>
+        <a href="{% url 'painel_pedidos' %}"{% if 'pedidos' in rota or '_pedido' in rota %} class="active" aria-current="page"{% endif %}>📦 Pedidos{% if pedidos_pendentes_count %} <span class="nav-badge" id="badge-pendentes">{{ pedidos_pendentes_count }}</span>{% endif %}</a>
+        <a href="/admin/loja/configuracaoloja/1/change/">⚙ Configurações da loja</a>
+        <a href="{% url 'fin_caixa' %}"{% if 'fin_' in rota %} class="active" aria-current="page"{% endif %}>💰 Controle da loja</a>
+        <a href="{% url 'home' %}">↗ Ver site</a>
+        <a href="{% url 'dashboard_logout' %}">⎋ Sair</a>
+      </nav>
+    </aside>
+
+    <section class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div>
+          <span class="eyebrow">{% block eyebrow %}GELA JUICE{% endblock %}</span>
+          <h1>{% block titulo %}Painel{% endblock %}</h1>
+        </div>
+        <div class="dashboard-user">
+          <span class="dashboard-avatar">{{ request.user.username|slice:":1"|upper }}</span>
+          <div><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Administrador</small></div>
+        </div>
+      </header>
+
+      {% if messages %}
+        <div class="dashboard-messages" role="status">
+          {% for message in messages %}<div class="notice notice--{{ message.tags }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </section>
+  </div>
+  {% endwith %}
+  {% endblock %}
+
+  <div class="painel-toast" id="painel-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="{% static 'painel/vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'painel/js/painel.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

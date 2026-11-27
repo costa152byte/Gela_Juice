@@ -1,0 +1,22 @@
+{% extends "loja/base.html" %}
+{% load static %}
+{% block title %}Painel — Gela Juice{% endblock %}
+
+{% block content %}
+<div class="dashboard-login">
+  <form method="post" class="dashboard-login__card">
+    {% csrf_token %}
+    <img src="{% static 'img/logo.png' %}" alt="Gela Juice" class="dashboard-login__logo">
+    <h1>Painel da loja</h1>
+    <p class="dashboard-login__subtitle">Entre com sua conta de administrador.</p>
+
+    <label for="id_username">Usuário</label>
+    <input type="text" id="id_username" name="username" class="dashboard-input" required autofocus>
+
+    <label for="id_password">Senha</label>
+    <input type="password" id="id_password" name="password" class="dashboard-input" required>
+
+    <button type="submit" class="btn btn--primary dashboard-login__submit">Entrar</button>
+  </form>
+</div>
+{% endblock %}

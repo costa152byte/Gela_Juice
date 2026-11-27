@@ -1,0 +1,19 @@
+{% extends "loja/site_base.html" %}
+
+{% comment %}
+  Página inicial. Cada seção vive em loja/partials/. O cardápio completo
+  agora tem página própria (cardapio.html).
+{% endcomment %}
+
+{% block main %}
+  {% include "loja/partials/_hero.html" %}
+  {% include "loja/partials/_como_pedir.html" %}
+  {% include "loja/partials/_categorias.html" %}
+  {% include "loja/partials/_destaques.html" %}
+  {% include "loja/partials/_combos.html" %}
+  {% include "loja/partials/_acompanhamentos.html" %}
+  {% include "loja/partials/_cta_cardapio.html" %}
+  {% include "loja/partials/_sobre.html" %}
+  {% include "loja/partials/_localizacao.html" %}
+  {% include "loja/partials/_instagram.html" %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% comment %}
+  Seletor de mês: ← anterior · escolher · próximo →. Mantém os filtros da tela
+  (campos ocultos) ao trocar de mês. Precisa de: mes_valor, meses,
+  mes_anterior_valor, mes_proximo_valor e, nas listas, filtros/query_base.
+{% endcomment %}
+<form method="get" action="{{ request.path }}" class="mes-nav" aria-label="Escolher o mês">
+  {% for chave, valor in filtros.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
+  <a class="icon-btn" href="?{% if query_base %}{{ query_base }}&amp;{% endif %}mes={{ mes_anterior_valor }}" aria-label="Mês anterior">←</a>
+  <label class="sr-only" for="seletor-mes">Mês</label>
+  <select id="seletor-mes" name="mes">
+    {% for valor, nome in meses %}<option value="{{ valor }}"{% if valor == mes_valor %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn--small btn--ghost">Ir</button>
+  {% if mes_proximo_valor %}<a class="icon-btn" href="?{% if query_base %}{{ query_base }}&amp;{% endif %}mes={{ mes_proximo_valor }}" aria-label="Próximo mês">→</a>{% endif %}
+</form>

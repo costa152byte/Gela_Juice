@@ -1,0 +1,200 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}Caixa do dia{% endblock %}
+{% block eyebrow %}CONTROLE DA LOJA{% endblock %}
+{% block titulo %}Caixa do dia{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'financeiro/css/financeiro.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'financeiro/js/financeiro.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+{% include "financeiro/_abas.html" %}
+
+<form method="get" class="day-nav" aria-label="Escolher o dia">
+  <a class="icon-btn" href="?data={{ anterior|date:'Y-m-d' }}" aria-label="Dia anterior">←</a>
+  <label class="sr-only" for="dia">Dia</label>
+  <input type="date" id="dia" name="data" value="{{ dia|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}">
+  <button class="btn btn--small btn--ghost" type="submit">Ir</button>
+  {% if proximo %}<a class="icon-btn" href="?data={{ proximo|date:'Y-m-d' }}" aria-label="Próximo dia">→</a>{% endif %}
+  {% if eh_hoje %}<span class="tag">Hoje</span>{% else %}<a class="btn-link" href="{% url 'fin_caixa' %}">Voltar para hoje</a>{% endif %}
+  <strong class="day-nav__label">{{ dia|date:"l, j \d\e F" }}</strong>
+</form>
+
+<div class="dashboard-stats">
+  <div class="stat-card">
+    <span class="stat-card__label">Vendas</span>
+    <strong class="stat-card__value">R$ {{ resumo.vendas_total|floatformat:"2g" }}</strong>
+    <small class="stat-card__note">{{ resumo.vendas_quantidade }} lançamento{{ resumo.vendas_quantidade|pluralize }}</small>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__label">Gastos</span>
+    <strong class="stat-card__value">R$ {{ resumo.gastos_total|floatformat:"2g" }}</strong>
+    <small class="stat-card__note">compras, fixas e outras</small>
+  </div>
+  <div class="stat-card {% if resumo.resultado >= 0 %}stat-card--ok{% else %}stat-card--neg{% endif %}">
+    <span class="stat-card__label">Saldo do dia</span>
+    <strong class="stat-card__value">R$ {{ resumo.resultado|floatformat:"2g" }}</strong>
+    <small class="stat-card__note">vendas − gastos</small>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__label">Perdas</span>
+    <strong class="stat-card__value">R$ {{ resumo.perdas_total|floatformat:"2g" }}</strong>
+    <small class="stat-card__note">indicador — não entra no saldo</small>
+  </div>
+</div>
+
+{% if resumo.a_definir > 0 %}
+  <div class="notice notice--warning">
+    <strong>R$ {{ resumo.a_definir|floatformat:"2g" }}</strong> em vendas estão como "A definir" (pedidos do site).
+    Toque em <em>Editar</em> na venda e escolha a forma de pagamento — assim o caixa em dinheiro fecha certo.
+  </div>
+{% endif %}
+
+<div class="quick-grid">
+  <section class="dashboard-panel" aria-labelledby="titulo-venda-rapida">
+    <h2 id="titulo-venda-rapida">+ Lançar venda</h2>
+    <form method="post" action="{% url 'fin_venda_nova' %}" class="quick-form">
+      {% csrf_token %}
+      <input type="hidden" name="data" value="{{ dia|date:'Y-m-d' }}">
+      <div class="field">
+        <label for="vr-valor">Valor (R$)</label>
+        <input type="text" id="vr-valor" name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off" required>
+      </div>
+      <fieldset class="chips">
+        <legend>Pagamento</legend>
+        <label class="chip"><input type="radio" name="forma_pagamento" value="dinheiro" checked><span>Dinheiro</span></label>
+        <label class="chip"><input type="radio" name="forma_pagamento" value="pix"><span>Pix</span></label>
+        <label class="chip"><input type="radio" name="forma_pagamento" value="debito"><span>Débito</span></label>
+        <label class="chip"><input type="radio" name="forma_pagamento" value="credito"><span>Crédito</span></label>
+      </fieldset>
+      <div class="field-row">
+        <div class="field">
+          <label for="vr-origem">Origem</label>
+          <select id="vr-origem" name="origem"><option value="balcao">Balcão</option><option value="whatsapp">WhatsApp</option></select>
+        </div>
+        <div class="field">
+          <label for="vr-obs">Observação</label>
+          <input type="text" id="vr-obs" name="observacao" maxlength="200" placeholder="opcional">
+        </div>
+      </div>
+      <button type="submit" class="btn btn--primary quick-form__submit">Lançar venda</button>
+    </form>
+  </section>
+
+  <section class="dashboard-panel" aria-labelledby="titulo-gasto-rapido">
+    <h2 id="titulo-gasto-rapido">− Lançar gasto</h2>
+    <form method="post" action="{% url 'fin_despesa_nova' %}" class="quick-form" data-despesa-form>
+      {% csrf_token %}
+      <input type="hidden" name="data" value="{{ dia|date:'Y-m-d' }}">
+      <div class="field-row">
+        <div class="field">
+          <label for="gr-valor">Valor (R$)</label>
+          <input type="text" id="gr-valor" name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="gr-tipo">Tipo</label>
+          <select id="gr-tipo" name="tipo" data-tipo-despesa>
+            <option value="compra">Compra de material</option>
+            <option value="perda">Perda</option>
+            <option value="fixa">Despesa fixa</option>
+            <option value="outra">Outra</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="gr-descricao">Descrição</label>
+        <input type="text" id="gr-descricao" name="descricao" maxlength="200" placeholder="Ex: 20kg de laranja" required>
+      </div>
+      <div class="field" data-so-perda>
+        <label for="gr-motivo">Motivo da perda</label>
+        <select id="gr-motivo" name="motivo">
+          <option value="">— escolha —</option>
+          <option value="vencido">Venceu / estragou</option>
+          <option value="quebrou">Quebrou / derramou</option>
+          <option value="erro">Erro de preparo</option>
+          <option value="sobra">Sobra do dia</option>
+          <option value="outro">Outro</option>
+        </select>
+      </div>
+      <fieldset class="chips" data-nao-perda>
+        <legend>Pago com</legend>
+        <label class="chip"><input type="radio" name="pago_com" value="dinheiro" checked><span>Dinheiro</span></label>
+        <label class="chip"><input type="radio" name="pago_com" value="pix"><span>Pix</span></label>
+        <label class="chip"><input type="radio" name="pago_com" value="cartao"><span>Cartão</span></label>
+        <label class="chip"><input type="radio" name="pago_com" value="outro"><span>Outro</span></label>
+      </fieldset>
+      <button type="submit" class="btn btn--secondary quick-form__submit">Lançar gasto</button>
+      <p class="help">Para anexar a foto da nota, fornecedor ou categoria, use o formulário completo: <a class="btn-link" href="{% url 'fin_despesa_nova' %}?data={{ dia|date:'Y-m-d' }}">novo gasto</a>.</p>
+    </form>
+  </section>
+</div>
+
+<section class="dashboard-panel" aria-labelledby="titulo-vendas-dia">
+  <h2 id="titulo-vendas-dia">Vendas do dia</h2>
+  {% if por_forma %}
+    <ul class="forma-lista">
+      {% for rotulo, valor in por_forma %}<li><span>{{ rotulo }}</span> <strong>R$ {{ valor|floatformat:"2g" }}</strong></li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% if vendas %}
+    <div class="table-scroll">
+      <table class="dashboard-table lanc-table">
+        <thead><tr><th>Hora</th><th>Valor</th><th>Pagamento</th><th>Origem</th><th>Observação</th><th>Ações</th></tr></thead>
+        <tbody>
+          {% for v in vendas %}
+            <tr{% if v.forma_pagamento == "a_definir" %} class="lanc-row--alerta"{% endif %}>
+              <td data-label="Hora">{{ v.criado_em|time:"H:i" }}</td>
+              <td data-label="Valor"><strong>R$ {{ v.valor|floatformat:"2g" }}</strong></td>
+              <td data-label="Pagamento">{{ v.get_forma_pagamento_display }}</td>
+              <td data-label="Origem">{{ v.get_origem_display }}</td>
+              <td data-label="Observação">{{ v.observacao|default:"—" }}</td>
+              <td class="col-acoes" data-label="Ações">
+                <a class="btn-link" href="{% url 'fin_venda_editar' v.pk %}">Editar</a>
+                {% if not v.pedido_id %}<a class="btn-link btn-link--danger" href="{% url 'fin_venda_excluir' v.pk %}">Excluir</a>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="dashboard-empty">Nenhuma venda lançada neste dia.</p>
+  {% endif %}
+</section>
+
+<section class="dashboard-panel" aria-labelledby="titulo-gastos-dia">
+  <h2 id="titulo-gastos-dia">Gastos do dia</h2>
+  {% if despesas %}
+    <div class="table-scroll">
+      <table class="dashboard-table lanc-table">
+        <thead><tr><th>Tipo</th><th>Descrição</th><th>Valor</th><th>Pago com</th><th>Nota</th><th>Ações</th></tr></thead>
+        <tbody>
+          {% for d in despesas %}
+            <tr>
+              <td data-label="Tipo"><span class="tag{% if d.tipo == 'perda' %} tag--warn{% endif %}">{{ d.get_tipo_display }}</span>{% if d.motivo %}<small class="muted">{{ d.get_motivo_display }}</small>{% endif %}</td>
+              <td data-label="Descrição">{{ d.descricao }}{% if d.categoria or d.fornecedor %}<small class="muted">{{ d.categoria }}{% if d.categoria and d.fornecedor %} · {% endif %}{{ d.fornecedor }}</small>{% endif %}</td>
+              <td data-label="Valor"><strong>R$ {{ d.valor|floatformat:"2g" }}</strong></td>
+              <td data-label="Pago com">{% if d.tipo == "perda" %}—{% else %}{{ d.get_pago_com_display }}{% endif %}</td>
+              <td data-label="Nota">{% if d.comprovante %}<a class="btn-link" href="{{ d.comprovante.url }}" target="_blank" rel="noopener">Ver foto</a>{% else %}—{% endif %}</td>
+              <td class="col-acoes" data-label="Ações">
+                <a class="btn-link" href="{% url 'fin_despesa_editar' d.pk %}">Editar</a>
+                <a class="btn-link btn-link--danger" href="{% url 'fin_despesa_excluir' d.pk %}">Excluir</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="dashboard-empty">Nenhum gasto lançado neste dia.</p>
+  {% endif %}
+</section>
+
+<section class="dashboard-panel fechar-cta">
+  <div>
+    <h2>Dinheiro na gaveta</h2>
+    <p class="help">Esperado agora: troco inicial + vendas em dinheiro − gastos pagos em dinheiro.</p>
+    <p class="fechar-cta__valor">R$ {{ conferencia.esperado|floatformat:"2g" }}</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'fin_fechamento' %}?data={{ dia|date:'Y-m-d' }}">Fechar o caixa →</a>
+</section>
+{% endblock %}

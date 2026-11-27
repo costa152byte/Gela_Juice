@@ -1,0 +1,128 @@
+/* =================================================================
+   CONTROLE DA LOJA — caixa do dia, lançamentos e fechamento
+   (usa as cores/botões de style.css e os componentes de painel.css)
+   ================================================================= */
+
+/* abas */
+.fin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+.fin-tabs a {
+  padding: 9px 18px; border-radius: 999px; font-weight: 600; font-size: 0.9rem;
+  border: 1.5px solid var(--color-border); background: var(--color-surface); color: var(--color-primary);
+}
+.fin-tabs a:hover { background: var(--color-surface-alt); }
+.fin-tabs a.is-active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+
+/* navegação por dia */
+.day-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.day-nav input[type="date"] {
+  padding: 9px 12px; border: 1px solid var(--color-border); border-radius: 10px;
+  background: var(--color-surface); font: inherit; color: var(--color-text);
+}
+.day-nav__label { display: inline-block; color: var(--color-primary); font-size: 0.95rem; }
+.day-nav__label::first-letter { text-transform: uppercase; } /* só a 1ª letra: "Quinta-feira, 12 de novembro" */
+.day-nav .icon-btn { text-decoration: none; }
+
+/* lançamento rápido: pensado para o celular, com o balcão em movimento */
+.quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 24px; }
+.quick-grid .dashboard-panel { margin-bottom: 0; }
+.quick-form .field { margin-bottom: 14px; }
+.quick-form input[name="valor"] { font-size: 1.5rem; font-weight: 700; padding: 12px 14px; }
+.quick-form select { width: 100%; padding: 11px 14px; border: 1px solid var(--color-border); border-radius: var(--border-radius-sm); background: var(--color-surface); font: inherit; }
+.quick-form__submit { width: 100%; justify-content: center; margin-top: 4px; padding: 15px 26px; font-size: 1rem; }
+
+/* "chips" de escolha única (forma de pagamento) */
+.chips { border: 0; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips legend { width: 100%; padding: 0; margin-bottom: 7px; font-size: 0.86rem; font-weight: 600; color: var(--color-primary); }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip span {
+  display: inline-block; padding: 10px 17px; border-radius: 999px; font-weight: 600; font-size: 0.92rem;
+  border: 1.5px solid var(--color-border); background: var(--color-surface); color: var(--color-text);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.chip input:checked + span { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.chip input:focus-visible + span { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+.forma-lista { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.forma-lista li { background: var(--color-surface-alt); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; color: var(--color-primary); }
+.forma-lista strong { margin-left: 6px; }
+
+/* tabelas de lançamentos */
+.lanc-table td { vertical-align: middle; }
+.lanc-row--alerta { background: #FFF9E8; }
+.muted { display: block; color: var(--color-text-muted); font-size: 0.78rem; }
+
+/* fechar o caixa */
+.fechar-cta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+.fechar-cta h2 { margin-bottom: 4px; }
+.fechar-cta__valor { margin: 6px 0 0; font-family: var(--font-display); font-size: 2rem; font-weight: 600; color: var(--color-primary); }
+
+.fech-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.conta { margin: 0 0 18px; }
+.conta > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--color-border); font-size: 0.95rem; }
+.conta dt { color: var(--color-text-muted); }
+.conta dd { margin: 0; font-weight: 600; color: var(--color-text); }
+.conta__total { border-bottom: 0 !important; }
+.conta__total dt, .conta__total dd { color: var(--color-primary); font-weight: 700; font-size: 1.05rem; }
+
+.diferenca {
+  margin: 0 0 18px; padding: 14px 18px; border-radius: var(--border-radius-sm);
+  background: var(--color-surface-alt); color: var(--color-primary); font-weight: 700; font-size: 1.05rem;
+}
+.diferenca.is-ok, .diferenca.is-sobra { background: #E8F5E0; color: #2F5E1A; }
+.diferenca.is-falta { background: #FBE4E4; color: #8A2626; }
+
+/* celular: lançamentos viram "cartões" */
+@media (max-width: 900px) {
+  .quick-grid, .fech-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .lanc-table thead { display: none; }
+  .lanc-table, .lanc-table tbody, .lanc-table tr, .lanc-table td { display: block; width: 100%; }
+  .lanc-table tr { padding: 12px 14px; border-bottom: 1px solid var(--color-border); }
+  .lanc-table td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 0; padding: 4px 0; text-align: right; }
+  .lanc-table td::before { content: attr(data-label); font-size: 0.78rem; font-weight: 600; color: var(--color-text-muted); text-align: left; }
+  .lanc-table td.col-acoes { justify-content: flex-start; gap: 16px; padding-top: 8px; }
+  .lanc-table td.col-acoes::before { display: none; }
+  .day-nav__label { width: 100%; }
+}
+
+
+/* =================================================================
+   RELATÓRIO, LISTAS POR MÊS E FILTROS
+   ================================================================= */
+.mes-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.mes-nav select, .filtros select, .filtros input[type="search"] {
+  padding: 9px 12px; border: 1px solid var(--color-border); border-radius: 10px;
+  background: var(--color-surface); font: inherit; color: var(--color-text);
+}
+.mes-nav .icon-btn { text-decoration: none; }
+.rel-topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; }
+.rel-titulo { font-size: 1.5rem; color: var(--color-primary); margin: 10px 0 4px; }
+
+.variacao { display: block; margin-top: 4px; font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); }
+.variacao--bom { color: #2F6B16; }
+.variacao--ruim { color: #A12B1F; }
+
+.grafico { position: relative; height: 320px; }
+.tabela-dias { margin-top: 14px; }
+.tabela-dias summary { cursor: pointer; font-weight: 600; color: var(--color-primary); font-size: 0.9rem; }
+
+.rel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.rel-grid .dashboard-panel { margin-bottom: 0; }
+
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.barras__linha { display: flex; justify-content: space-between; gap: 12px; font-size: 0.92rem; }
+.barras__trilho { height: 8px; margin: 5px 0 2px; border-radius: 999px; background: var(--color-surface-alt); overflow: hidden; }
+.barras__preenchimento { height: 100%; border-radius: 999px; background: var(--color-primary); }
+
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.filtros input[type="search"] { flex: 1 1 220px; min-width: 0; }
+.lista-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 14px; color: var(--color-text-muted); }
+.lista-total strong { color: var(--color-primary); }
+.paginacao { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px; font-size: 0.9rem; color: var(--color-text-muted); }
+
+@media (max-width: 900px) {
+  .rel-grid { grid-template-columns: 1fr; }
+  .grafico { height: 260px; }
+}

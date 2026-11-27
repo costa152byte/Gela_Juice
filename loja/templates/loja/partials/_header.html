@@ -1,0 +1,33 @@
+{% load static %}
+{% comment %}
+  Cabeçalho: logo + menu de navegação + ações (pedir, carrinho, hambúrguer).
+  As opções do menu ficam em _menu_navegacao.html.
+{% endcomment %}
+<header class="header" id="header">
+  <div class="container header__inner">
+    <a href="{% url 'home' %}" class="header__logo" aria-label="Gela Juice — página inicial">
+      <img src="{% static 'img/logo.png' %}" alt="Gela Juice" width="140" height="40">
+    </a>
+
+    {% include "loja/partials/_menu_navegacao.html" %}
+
+    <div class="header__actions">
+      <a href="{% url 'cardapio' %}" class="btn btn--primary header__cta">Pedir agora</a>
+
+      <button class="header__cart-toggle" id="cart-toggle" aria-label="Abrir carrinho" aria-controls="cart-drawer" aria-expanded="false">
+        <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.8h8.6a2 2 0 0 0 2-1.6L21.6 7H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="9" cy="20" r="1.4" fill="currentColor"/>
+          <circle cx="18" cy="20" r="1.4" fill="currentColor"/>
+        </svg>
+        <span class="header__cart-count" id="cart-count" hidden>0</span>
+      </button>
+
+      <button class="header__menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-controls="primary-nav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav-overlay" id="mobile-nav-overlay" hidden></div>

@@ -1,0 +1,24 @@
+{# Barra de atalhos fixa no rodapé — só no celular (como nos apps). #}
+{% with pagina=request.resolver_match.url_name %}
+<nav class="bottom-nav" aria-label="Atalhos">
+  <a href="{% url 'home' %}" class="bottom-nav__item{% if pagina == 'home' %} is-active{% endif %}"{% if pagina == "home" %} aria-current="page"{% endif %}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1v-7.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span>Início</span>
+  </a>
+  <a href="{% url 'cardapio' %}" class="bottom-nav__item{% if pagina == 'cardapio' %} is-active{% endif %}"{% if pagina == "cardapio" %} aria-current="page"{% endif %}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3h8l-1 4H9L8 3Zm1 4h6l1 13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1L9 7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span>Cardápio</span>
+  </a>
+  <button type="button" class="bottom-nav__item" id="bottom-cart-btn" aria-controls="cart-drawer">
+    <span class="bottom-nav__icon-wrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Zm3 0a3 3 0 0 1 6 0" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span class="bottom-nav__badge" id="bottom-cart-count" hidden>0</span>
+    </span>
+    <span>Pedido</span>
+  </button>
+  <a href="#" class="bottom-nav__item" id="bottom-contact-link" target="_blank" rel="noopener">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span>Contato</span>
+  </a>
+</nav>
+{% endwith %}

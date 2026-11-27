@@ -1,0 +1,60 @@
+<button class="cart-fab" id="cart-fab" hidden>
+  <span class="cart-fab__summary" id="cart-fab-summary">🛒 0 itens • R$ 0,00</span>
+  <span class="cart-fab__cta">Ver pedido</span>
+</button>
+
+<a href="#" class="whatsapp-fab" id="whatsapp-fab" aria-label="Faça seu pedido pelo WhatsApp" target="_blank" rel="noopener">
+  <svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.6.1-.2.3-.7.9-.9 1-.2.2-.3.2-.6.1-.9-.4-1.8-1-2.6-1.8-.7-.7-1.2-1.5-1.6-2.3-.1-.3 0-.4.1-.6l.4-.5c.1-.2.2-.4.1-.6-.1-.2-.6-1.5-.8-2-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4-.2.3-.9 1-.9 2.3 0 1.4 1 2.7 1.1 2.9.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5 0 1.6-.6 1.8-1.2.2-.6.2-1.1.2-1.2 0-.1-.2-.2-.4-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.9.5 3.6 1.4 5.1L2 22l5.1-1.3c1.4.8 3.1 1.2 4.9 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.3.9.9-3.2-.2-.3C3.9 14.8 3.5 13.4 3.5 12 3.5 7.3 7.3 3.5 12 3.5S20.5 7.3 20.5 12 16.7 20.2 12 20.2z"/></svg>
+  <span class="whatsapp-fab__tooltip">Faça seu pedido</span>
+</a>
+
+<div class="cart-overlay" id="cart-overlay" hidden></div>
+<aside class="cart-drawer" id="cart-drawer" aria-label="Carrinho de pedido" aria-hidden="true">
+  <div class="cart-drawer__header">
+    <h2>Seu pedido</h2>
+    <button class="cart-drawer__close" id="cart-close" aria-label="Fechar carrinho">&times;</button>
+  </div>
+  <div class="cart-drawer__body">
+    {# #cart-items é redesenhado a cada mudança do carrinho; o formulário fica FORA dele para não perder o que a pessoa digitou #}
+    <div id="cart-items">
+      <p class="cart-drawer__empty" id="cart-empty-message">Seu carrinho está vazio. Que tal adicionar um açaí?</p>
+    </div>
+
+    <form class="checkout-form" id="checkout-form" novalidate hidden>
+      <h3 class="checkout-form__titulo">Seus dados</h3>
+      <div class="checkout-field">
+        <label for="co-nome">Seu nome</label>
+        <input id="co-nome" name="nome" type="text" maxlength="100" autocomplete="name" required>
+      </div>
+      <div class="checkout-field">
+        <label for="co-telefone">Seu WhatsApp <small>(opcional — para avisarmos do pedido)</small></label>
+        <input id="co-telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(61) 99999-9999">
+      </div>
+      <fieldset class="checkout-choice">
+        <legend>Como quer receber?</legend>
+        <label class="checkout-choice__op"><input type="radio" name="entrega" value="retirada" checked><span>Retirar na loja</span></label>
+        <label class="checkout-choice__op"><input type="radio" name="entrega" value="entrega"><span>Receber em casa</span></label>
+      </fieldset>
+      <div class="checkout-field" id="co-endereco-campo" hidden>
+        <label for="co-endereco">Endereço de entrega</label>
+        <input id="co-endereco" name="endereco" type="text" maxlength="200" autocomplete="street-address" placeholder="Rua, número, complemento, bairro">
+      </div>
+      <div class="checkout-field">
+        <label for="co-obs">Observações <small>(opcional)</small></label>
+        <textarea id="co-obs" name="observacoes" rows="2" maxlength="500" placeholder="Ex: sem granola, pouco gelo"></textarea>
+      </div>
+      <p class="checkout-form__erro" id="co-erro" role="alert" hidden></p>
+    </form>
+  </div>
+  <div class="cart-drawer__footer">
+    <div class="cart-drawer__actions">
+      <button class="btn-link" id="cart-clear">Limpar carrinho</button>
+    </div>
+    <div class="cart-drawer__total">
+      <span>Total do pedido</span>
+      <strong id="cart-total">R$ 0,00</strong>
+    </div>
+    <button class="btn btn--whatsapp cart-drawer__checkout" id="checkout-whatsapp-btn">Finalizar pelo WhatsApp</button>
+    <button class="btn btn--secondary cart-drawer__checkout" id="checkout-payment-btn" style="margin-top:10px;">Pagar com Pix/Cartão agora</button>
+  </div>
+</aside>

@@ -1,0 +1,7 @@
+<nav class="fin-tabs" aria-label="Controle da loja">
+  <a href="{% url 'fin_caixa' %}{% if dia %}?data={{ dia|date:'Y-m-d' }}{% endif %}"{% if abas == "caixa" %} class="is-active" aria-current="page"{% endif %}>Caixa do dia</a>
+  <a href="{% url 'fin_vendas' %}"{% if abas == "vendas" %} class="is-active" aria-current="page"{% endif %}>Vendas</a>
+  <a href="{% url 'fin_gastos' %}"{% if abas == "gastos" %} class="is-active" aria-current="page"{% endif %}>Gastos</a>
+  <a href="{% url 'fin_relatorio' %}"{% if abas == "relatorio" %} class="is-active" aria-current="page"{% endif %}>Relatório</a>
+  <a href="{% url 'fin_fechamento' %}{% if dia %}?data={{ dia|date:'Y-m-d' }}{% endif %}"{% if abas == "fechamento" %} class="is-active" aria-current="page"{% endif %}>Fechamento de caixa</a>
+</nav>

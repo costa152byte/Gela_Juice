@@ -1,0 +1,52 @@
+{% comment %}
+  Opções do menu de navegação — desktop (barra com dropdown) e celular
+  (gaveta em tela cheia). Para adicionar/renomear uma opção, edite só
+  este arquivo. As categorias do dropdown vêm do banco (menu_categorias):
+  se você criar produtos numa categoria nova, ela aparece aqui sozinha.
+{% endcomment %}
+{% with pagina=request.resolver_match.url_name %}
+<nav class="header__nav" id="primary-nav" aria-label="Navegação principal">
+  <ul class="header__nav-list">
+    <li>
+      <a href="{% url 'home' %}" class="header__nav-link" data-nav="home"{% if pagina == "home" %} aria-current="page"{% endif %}>Início</a>
+    </li>
+
+    <li class="nav-dropdown" data-dropdown>
+      <div class="nav-dropdown__trigger">
+        <a href="{% url 'cardapio' %}" class="header__nav-link" data-nav="cardapio"{% if pagina == "cardapio" %} aria-current="page"{% endif %}>Cardápio</a>
+        <button type="button" class="nav-dropdown__toggle" aria-expanded="false" aria-controls="nav-dropdown-panel" aria-label="Mostrar categorias do cardápio">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="nav-dropdown__panel" id="nav-dropdown-panel">
+        <ul class="nav-dropdown__list">
+          {% for categoria in menu_categorias %}
+            <li>
+              <a class="nav-dropdown__item" href="{% url 'cardapio' %}?categoria={{ categoria.slug }}{% if categoria.slug == 'combos' %}#combos{% endif %}">
+                <span class="nav-dropdown__thumb" aria-hidden="true">
+                  {% if categoria.miniatura %}<img src="{{ categoria.miniatura }}" alt="" loading="lazy" width="44" height="44">{% else %}{{ categoria.emoji }}{% endif %}
+                </span>
+                <span class="nav-dropdown__text">
+                  <strong>{{ categoria.label }}</strong>
+                  <small>{{ categoria.quantidade }} {{ categoria.quantidade|pluralize:"opção,opções" }}</small>
+                </span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+        <a class="nav-dropdown__all" href="{% url 'cardapio' %}">Ver cardápio completo <span aria-hidden="true">→</span></a>
+      </div>
+    </li>
+
+    <li><a href="{% url 'cardapio' %}#combos" class="header__nav-link" data-nav="combos">Combos</a></li>
+    <li><a href="{% url 'home' %}#sobre" class="header__nav-link" data-nav="sobre">Sobre</a></li>
+    <li><a href="{% url 'home' %}#localizacao" class="header__nav-link" data-nav="localizacao">Localização</a></li>
+  </ul>
+
+  {# Só aparece na gaveta do celular (fixo no rodapé dela) #}
+  <div class="header__nav-footer">
+    <a href="#" class="btn btn--whatsapp" id="nav-whatsapp-btn" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+  </div>
+</nav>
+{% endwith %}

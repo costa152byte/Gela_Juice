@@ -1,0 +1,59 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block title %}Gastos de {{ mes_nome }}{% endblock %}
+{% block eyebrow %}CONTROLE DA LOJA{% endblock %}
+{% block titulo %}Gastos{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'financeiro/css/financeiro.css' %}">{% endblock %}
+
+{% block content %}
+{% include "financeiro/_abas.html" %}
+{% include "financeiro/_mes_nav.html" %}
+
+<form method="get" class="filtros" aria-label="Filtrar gastos">
+  <input type="hidden" name="mes" value="{{ mes_valor }}">
+  <label class="sr-only" for="f-tipo">Tipo</label>
+  <select id="f-tipo" name="tipo">
+    <option value="">Todos os tipos</option>
+    <option value="compra"{% if filtros.tipo == "compra" %} selected{% endif %}>Compra de material</option>
+    <option value="perda"{% if filtros.tipo == "perda" %} selected{% endif %}>Perda</option>
+    <option value="fixa"{% if filtros.tipo == "fixa" %} selected{% endif %}>Despesa fixa</option>
+    <option value="outra"{% if filtros.tipo == "outra" %} selected{% endif %}>Outra</option>
+  </select>
+  <label class="sr-only" for="f-q">Buscar</label>
+  <input type="search" id="f-q" name="q" value="{{ filtros.q }}" placeholder="Buscar descrição, categoria, fornecedor">
+  <button type="submit" class="btn btn--small btn--ghost">Filtrar</button>
+  {% if filtros %}<a class="btn-link" href="?mes={{ mes_valor }}">Limpar filtros</a>{% endif %}
+</form>
+
+<p class="lista-total"><strong>{{ quantidade }}</strong> gasto{{ quantidade|pluralize }} · total <strong>R$ {{ total|floatformat:"2g" }}</strong>
+  <a class="btn-link" href="{% url 'fin_despesa_nova' %}">+ Lançar gasto</a></p>
+
+<section class="dashboard-panel">
+  {% if registros %}
+    <div class="table-scroll">
+      <table class="dashboard-table lanc-table">
+        <thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th>Pago com</th><th>Nota</th><th>Ações</th></tr></thead>
+        <tbody>
+          {% for d in registros %}
+            <tr>
+              <td data-label="Data">{{ d.data|date:"d/m/Y" }}</td>
+              <td data-label="Tipo"><span class="tag{% if d.tipo == 'perda' %} tag--warn{% endif %}">{{ d.get_tipo_display }}</span>{% if d.motivo %}<small class="muted">{{ d.get_motivo_display }}</small>{% endif %}</td>
+              <td data-label="Descrição">{{ d.descricao }}{% if d.categoria or d.fornecedor %}<small class="muted">{{ d.categoria }}{% if d.categoria and d.fornecedor %} · {% endif %}{{ d.fornecedor }}</small>{% endif %}</td>
+              <td data-label="Valor"><strong>R$ {{ d.valor|floatformat:"2g" }}</strong></td>
+              <td data-label="Pago com">{% if d.tipo == "perda" %}—{% else %}{{ d.get_pago_com_display }}{% endif %}</td>
+              <td data-label="Nota">{% if d.comprovante %}<a class="btn-link" href="{{ d.comprovante.url }}" target="_blank" rel="noopener">Ver foto</a>{% else %}—{% endif %}</td>
+              <td class="col-acoes" data-label="Ações">
+                <a class="btn-link" href="{% url 'fin_despesa_editar' d.pk %}">Editar</a>
+                <a class="btn-link btn-link--danger" href="{% url 'fin_despesa_excluir' d.pk %}">Excluir</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "financeiro/_paginacao.html" %}
+  {% else %}
+    <p class="dashboard-empty">Nenhum gasto encontrado neste período{% if filtros %} com esses filtros{% endif %}.</p>
+  {% endif %}
+</section>
+{% endblock %}

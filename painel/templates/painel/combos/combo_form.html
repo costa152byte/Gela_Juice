@@ -1,0 +1,25 @@
+{% extends "painel/base.html" %}
+{% block title %}{% if combo %}Editar combo{% else %}Novo combo{% endif %}{% endblock %}
+{% block eyebrow %}CARDÁPIO{% endblock %}
+{% block titulo %}{% if combo %}Editar “{{ combo.nome }}”{% else %}Novo combo{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" class="dashboard-panel dashboard-panel--narrow" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="notice notice--error">{{ form.non_field_errors }}</div>{% endif %}
+
+  {% include "painel/_campo.html" with campo=form.nome %}
+  {% include "painel/_campo.html" with campo=form.composicao %}
+  {% include "painel/_campo.html" with campo=form.descricao %}
+  {% include "painel/_campo.html" with campo=form.preco %}
+  {% include "painel/_campo.html" with campo=form.disponivel %}
+  {% include "painel/_campo.html" with campo=form.ativo %}
+  {% include "painel/_campo.html" with campo=form.ordem %}
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn--primary">Salvar combo</button>
+    <a class="btn btn--ghost" href="{% url 'painel_combos' %}">Cancelar</a>
+    {% if combo %}<a class="btn-link btn-link--danger" href="{% url 'painel_combo_excluir' combo.pk %}">Excluir combo</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

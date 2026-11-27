@@ -1,0 +1,7 @@
+{% if registros.has_other_pages %}
+<nav class="paginacao" aria-label="Páginas">
+  {% if registros.has_previous %}<a class="btn btn--small btn--ghost" href="?{% if query_base %}{{ query_base }}&amp;{% endif %}mes={{ mes_valor }}&amp;pagina={{ registros.previous_page_number }}">← Anterior</a>{% endif %}
+  <span>Página {{ registros.number }} de {{ registros.paginator.num_pages }}</span>
+  {% if registros.has_next %}<a class="btn btn--small btn--ghost" href="?{% if query_base %}{{ query_base }}&amp;{% endif %}mes={{ mes_valor }}&amp;pagina={{ registros.next_page_number }}">Próxima →</a>{% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,15 @@
+{% load static %}
+<!-- INSTAGRAM -->
+<section class="instagram" aria-labelledby="instagram-title">
+  <div class="container instagram__inner">
+    <div class="instagram__profile">
+      <img class="instagram__avatar" src="{% static 'img/instagram/profile.webp' %}" alt="Foto de perfil da Gela Juice no Instagram" loading="lazy" onerror="this.style.display='none'">
+      <div>
+        <h2 id="instagram-title" class="section-title">Siga a Gela</h2>
+        <p class="instagram__handle">@gelajuice</p>
+      </div>
+    </div>
+    <a href="{{ config.instagram_url }}" class="btn btn--secondary" id="instagram-follow-btn" target="_blank" rel="noopener">Seguir no Instagram</a>
+  </div>
+  <div class="instagram__grid" id="instagram-posts"></div>
+</section>
