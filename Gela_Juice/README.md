@@ -1,0 +1,170 @@
+# Gela Juice — Landing Page
+
+Landing page comercial da Gela Juice (sucos naturais, açaí e salgados), focada em
+conversão de pedidos pelo WhatsApp: **Visitante → Produto → Carrinho → WhatsApp → Venda**.
+
+Feita em HTML5, CSS3 e JavaScript puro (sem frameworks/dependências externas).
+
+## Estrutura de arquivos
+
+```
+gela-juice/
+├── index.html
+├── css/
+│   └── style.css
+├── js/
+│   └── main.js
+├── img/
+│   ├── logo.png          ← adicione a logo aqui
+│   ├── hero/
+│   ├── acai/
+│   ├── sucos/
+│   ├── salgados/
+│   └── combos/
+└── README.md
+```
+
+## Como abrir
+
+Basta abrir `index.html` em qualquer navegador. Não há build, não há dependências
+para instalar. Para testar o carrinho/LocalStorage sem restrições do navegador,
+recomenda-se servir a pasta com um servidor local simples, por exemplo:
+
+```bash
+npx serve .
+# ou
+python -m http.server 8000
+```
+
+## Posts do Instagram (embed oficial)
+
+A seção "Siga a Gela" mostra posts reais do Instagram usando o widget oficial
+de embed (o mesmo que o Instagram gera em "Compartilhar → Incorporar"). O
+post aparece completo — foto, curtidas e comentários — direto da plataforma.
+
+**Importante sobre o link de perfil:** o Instagram não oferece uma forma de
+embutir "todos os posts de uma conta" automaticamente — o widget só funciona
+com o link de **um post específico** por vez. Por isso, o link do perfil
+(`STORE_CONFIG.instagram`) é usado só no botão "Seguir no Instagram"; os
+posts exibidos no grid vêm de um array separado.
+
+Posts atuais no array `instagramPosts` (em `js/main.js`):
+
+```js
+const instagramPosts = [
+  "https://www.instagram.com/p/DcE82xCtK11/",
+  "https://www.instagram.com/p/DcE8xGKNiwZ/",
+];
+```
+
+Pra adicionar mais, pegue o link do post (⋯ → Copiar link, usando só a URL
+limpa, sem `?utm_source=...`) e acrescente uma linha nesse array.
+
+**Isso só funciona com a página servida por http/https** — não abrindo o
+`index.html` direto no navegador (`file:///...`). Pra testar localmente, use
+`python -m http.server 8000` (ou `npx serve .`) e acesse
+`http://localhost:8000`. Pra publicar, qualquer hospedagem com https funciona
+(GitHub Pages, Netlify, Vercel, ou o próprio Django servindo a página
+normalmente).
+
+## Imagens fictícias dos produtos
+
+Todo produto que ainda não tinha foto real agora tem uma **imagem fictícia
+ilustrada em PNG** (gerada na paleta da marca, com o selo "IMAGEM FICTÍCIA —
+SUBSTITUA O ARQUIVO"), no lugar do emoji.
+
+Pra trocar por uma foto de verdade, **salve o arquivo novo com o mesmo nome**
+por cima do antigo (ex: substitua o conteúdo de `img/acai/acai-300.png` pela
+foto real) — nada no código precisa mudar.
+
+Produtos que já têm foto real e não foram tocados: Açaí na Garrafa, Pão
+pizza, Frango, Suco de Laranja, Suco de Maracujá e Suco de Manga.
+
+## Menu mobile
+
+O overlay por trás do menu (hambúrguer) foi deixado transparente de
+propósito — ele existe só para fechar o menu ao tocar fora dele, sem escurecer
+o resto da página. O painel do menu em si continua com fundo branco sólido.
+
+## O que falta você preencher
+
+O projeto foi montado para não inventar nenhuma informação real do negócio. Antes
+de publicar, ajuste:
+
+| O quê | Onde |
+|---|---|
+| Número de WhatsApp | `js/main.js` → constante `WHATSAPP_NUMBER` (formato `55DDDNUMERO`, só dígitos) |
+| Endereço, link do Maps, Instagram | `js/main.js` → objeto `STORE_CONFIG` |
+| Horário de funcionamento | `index.html` → seção `#localizacao`, lista `.location__hours` |
+| Logo | `img/logo.png` (referenciada no header e no footer) |
+| Fotos dos produtos | Pastas `img/acai/`, `img/sucos/`, `img/salgados/`, `img/combos/` — hoje os cards usam um emoji como placeholder visual enquanto não há fotos |
+| Domínio final | `index.html` → `<link rel="canonical">` |
+
+## Como editar os produtos e preços
+
+Todos os produtos ficam em **um único lugar**, no array `products` dentro de
+`js/main.js`:
+
+```js
+{ id: 1, name: "Açaí 300ml", category: "acai", description: "Açaí cremoso e refrescante.", price: 14.90, image: "img/acai/acai-300.png", featured: false }
+```
+
+- `category`: `"acai"`, `"sucos"` ou `"salgados"` — controla os filtros do cardápio.
+- `featured: true` → aparece em "Os queridinhos da Gela" (limite de 4 exibidos).
+- `pairing: true` → aparece em "Para acompanhar" (usado nos salgados).
+- Para adicionar um produto novo, basta copiar um objeto existente, mudar o `id`
+  (não repita ids) e ajustar os campos.
+
+Os **combos** ficam direto no `index.html` (seção `#combos`), pois têm preço fixo
+combinado e não fazem parte do catálogo dinâmico — para editar, altere o texto e o
+`data-combo-price` de cada botão.
+
+A **tabela de preços** (seção "Preços") é uma tabela HTML estática em `index.html`,
+editável linha a linha.
+
+## Carrinho e WhatsApp
+
+- O carrinho é salvo em `localStorage`, então o pedido continua salvo se a pessoa
+  atualizar a página.
+- Ao clicar em "Finalizar pelo WhatsApp", o site monta a mensagem automaticamente
+  com os itens, quantidades e total, e abre `https://wa.me/...` com o texto já
+  codificado — funciona tanto no WhatsApp Web quanto no app mobile.
+- O botão flutuante de WhatsApp usa a mensagem do carrinho atual, ou uma mensagem
+  genérica de "conhecer o cardápio" quando o carrinho está vazio.
+
+## Preparado para migrar para Django
+
+O frontend foi estruturado para facilitar uma futura migração:
+
+- Os produtos já seguem um formato próximo de um modelo de banco (`id`, `name`,
+  `category`, `description`, `price`, `image`) — na migração, isso se torna a
+  base do model `Product`.
+- `STORE_CONFIG` concentra tudo que hoje é "configuração da loja" e no futuro
+  vira um model `StoreSettings` (ou similar).
+- A renderização de produtos é toda feita por funções isoladas
+  (`renderProducts`, `renderMenuProducts`, `filterProducts`) que podem ser
+  substituídas por templates Django sem reescrever a lógica de carrinho/checkout.
+- O carrinho (`localStorage`) pode ser mantido como está no início, e migrado
+  depois para sessão/banco de dados sem alterar a interface.
+
+## Acessibilidade e responsividade
+
+- Mobile-first, testado nos breakpoints 320–1440px.
+- Navegação por teclado, `focus-visible`, labels em botões de ícone, HTML
+  semântico e `prefers-reduced-motion` respeitado.
+- A tabela de preços se transforma em blocos no mobile para evitar rolagem
+  horizontal.
+- Grids de categorias e posts do Instagram usam `auto-fit`, então o número de
+  colunas se ajusta sozinho ao espaço disponível.
+- `overflow-x: hidden` no body como rede de segurança contra qualquer
+  elemento que force rolagem lateral.
+- **Limitação conhecida:** o widget do Instagram tem uma largura mínima
+  própria (326px) definida pelo Instagram, fora do controle deste CSS. Em
+  telas mais estreitas que isso, só aquela seção ganha rolagem lateral local
+  — o resto da página continua intacto.
+
+## SEO
+
+- `<title>`, meta description, Open Graph e `canonical` já configurados.
+- Schema.org `FoodEstablishment` incluído **sem** endereço, telefone ou horário
+  inventados — complete esses campos quando tiver os dados reais.
