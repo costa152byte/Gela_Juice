@@ -1,8 +1,0 @@
-Django>=5.1,<5.2
-Pillow>=10.1
-gunicorn>=22.0
-whitenoise>=6.6
-dj-database-url>=2.1
-psycopg2-binary>=2.9   # driver do PostgreSQL (Render)
-mercadopago>=2.2       # pagamento online (Pix/Cartão)
-openpyxl>=3.1      # exportação para Excel (controle da loja)
